@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Банановый Рай — Купить Бананы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fef9e7 0%, #fcf3cf 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        /* Навигация (вкладки) */
+        nav {
+            background-color: #f1c40f;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #7e5109;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 4px solid transparent;
+        }
+
+        .tab-btn:hover {
+            background-color: #f5b041;
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            border-bottom: 4px solid #1e8449;
+            color: #1e8449;
+            background-color: #fdedec;
+        }
+
+        /* Контент страниц */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Стили Главной страницы */
+        .home-content {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .home-content h1 {
+            font-size: 3rem;
+            color: #7e5109;
+            margin-bottom: 20px;
+        }
+
+        .home-content p {
+            font-size: 1.3rem;
+            color: #566573;
+            margin-bottom: 40px;
+        }
+
+        .banana-gallery {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .banana-card {
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            width: 300px;
+            transition: transform 0.3s;
+        }
+
+        .banana-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .banana-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .banana-card-title {
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        /* Стили страницы Продажи */
+        .shop-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .big-banana-img {
+            max-width: 500px;
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            transition: transform 0.3s ease;
+        }
+
+        .big-banana-img:hover {
+            transform: scale(1.02);
+        }
+
+        .product-title {
+            font-size: 2.5rem;
+            color: #7e5109;
+            margin-bottom: 10px;
+        }
+
+        .product-price {
+            font-size: 1.8rem;
+            color: #e67e22;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        /* Большая зеленая кнопка купить посередине */
+        .buy-btn {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(39, 174, 96, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .buy-btn:hover {
+            background-color: #2ecc71;
+            box-shadow: 0 12px 20px rgba(46, 204, 113, 0.4);
+            transform: translateY(-3px);
+        }
+
+        .buy-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 4px 8px rgba(39, 174, 96, 0.3);
+        }
+
+        /* Всплывающее уведомление */
+        .notification {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #1e8449;
+            color: white;
+            padding: 20px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: bottom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2000;
+        }
+
+        .notification.show {
+            bottom: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Навигационные вкладки -->
+    <nav>
+        <button class="tab-btn active" onclick="openPage('home', this)">Главная страница</button>
+        <button class="tab-btn" onclick="openPage('shop', this)">Продажа бананов</button>
+    </nav>
+
+    <div class="container">
+        
+        <!-- ГЛАВНАЯ СТРАНИЦА -->
+        <div id="home" class="page active">
+            <div class="home-content">
+                <h1>Добро пожаловать в Банановый Рай!</h1>
+                <p>У нас самые спелые, сладкие и отборные бананы прямиком из экваториальных плантаций.</p>
+                
+                <div class="banana-gallery">
+                    <div class="banana-card">
+                        <img src="https://unsplash.com" alt="Бананы">
+                        <div class="banana-card-title">Классические Желтые Бананы</div>
+                    </div>
+                    <div class="banana-card">
+                        <img src="https://unsplash.com" alt="Связка бананов">
+                        <div class="banana-card-title">Органические Связки</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА С ПРОДАЖЕЙ -->
+        <div id="shop" class="page">
+            <div class="shop-content">
+                <h1 class="product-title">Премиальный Спелый Банан</h1>
+                <p class="product-price">199 ₽ / кг</p>
+                
+                <!-- Большой банан -->
+                <img class="big-banana-img" src="https://unsplash.com" alt="Большой спелый банан">
+                
+                <!-- Большая зеленая кнопка купить -->
+                <button class="buy-btn" onclick="buyBanana()">КУПИТЬ</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Уведомление -->
+    <div id="toast" class="notification">Вы купили бананы! 🍌</div>
+
+    <script>
+        // Функция переключения вкладок
+        function openPage(pageId, button) {
+            // Скрываем все страницы
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+
+            // Убираем активный класс у кнопок
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Показываем нужную страницу и делаем кнопку активной
+            document.getElementById(pageId).classList.add('active');
+            button.classList.add('active');
+        }
+
+        // Функция покупки и показа уведомления
+        function buyBanana() {
+            const toast = document.getElementById('toast');
+            
+            // Показываем уведомление
+            toast.classList.add('show');
+
+            // Прячем через 3 секунды
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
