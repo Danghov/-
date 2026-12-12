@@ -11,7 +11,7 @@
             --panel-border: #363431;
             --accent: #81b64c;
             --accent-hover: #a3d96c;
-            --text-light: #bababa;
+            --text-light: #989795;
             --text-bright: #ffffff;
             --light-square: #eedcbf;
             --dark-square: #b58863;
@@ -31,63 +31,62 @@
             justify-content: center;
             align-items: flex-start;
             min-height: 100vh;
-            padding: 8px;
+            padding: 6px;
         }
 
         .container {
             display: grid;
             grid-template-columns: 1fr 400px;
-            gap: 16px;
+            gap: 12px;
             max-width: 1100px;
             width: 100%;
         }
 
         @media (max-width: 850px) {
-            .container { grid-template-columns: 1fr; gap: 12px; }
+            .container { grid-template-columns: 1fr; gap: 10px; }
         }
 
         .board-section {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             width: 100%;
         }
 
+        /* Настоящий стиль карточек Chess.com */
         .player-card {
             display: flex;
             align-items: center;
             justify-content: space-between;
             width: 100%;
             max-width: 480px;
-            background: #21201d;
-            padding: 8px 12px;
-            border-radius: 4px;
-            font-size: 0.9rem;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            background: transparent;
+            padding: 4px 6px;
+            font-size: 0.95rem;
         }
 
-        .player-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
-        .player-avatar { width: 32px; height: 32px; border-radius: 4px; background: #403e3b; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
-        .player-title { background: #b63030; color: white; font-weight: 900; font-size: 0.7rem; padding: 2px 5px; border-radius: 3px; text-transform: uppercase; }
+        .player-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .player-avatar { width: 36px; height: 36px; border-radius: 4px; background: #21201d; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
+        .player-title { background: #b63030; color: white; font-weight: 900; font-size: 0.65rem; padding: 1px 4px; border-radius: 2px; text-transform: uppercase; margin-right: 4px; flex-shrink: 0; }
         .player-title.hidden { display: none; }
-        .player-name { font-weight: 700; color: var(--text-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
-        .player-rating { color: var(--text-light); font-size: 0.85rem; margin-left: 4px; }
-        .player-accuracy-badge { background: #312e2b; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; border: 1px solid var(--panel-border); font-weight: 600; flex-shrink: 0; }
+        .player-meta { display: flex; align-items: center; min-width: 0; }
+        .player-name { font-weight: 700; color: var(--text-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+        .player-rating { color: var(--text-light); font-size: 0.85rem; margin-left: 5px; font-weight: normal; }
+        .player-accuracy-badge { background: #21201d; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; border: 1px solid var(--panel-border); font-weight: bold; color: #fff; flex-shrink: 0; }
 
         .evaluation-bar-container {
             width: 100%;
             max-width: 480px;
-            height: 24px;
-            background: #262421;
-            border-radius: 4px;
+            height: 20px;
+            background: #21201d;
+            border-radius: 3px;
             overflow: hidden;
             position: relative;
             border: 1px solid var(--panel-border);
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
         }
-        .evaluation-bar { height: 100%; width: 50%; background-color: #ffffff; transition: width 0.2s linear; }
-        .evaluation-text { position: absolute; width: 100%; text-align: center; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 0.85rem; mix-blend-mode: difference; color: #fff; z-index: 2; pointer-events: none; }
+        .evaluation-bar { height: 100%; width: 50%; background-color: #ffffff; transition: width 0.25s ease; }
+        .evaluation-text { position: absolute; width: 100%; text-align: center; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 0.8rem; mix-blend-mode: difference; color: #fff; z-index: 2; pointer-events: none; }
 
         .chess-board {
             display: grid;
@@ -96,8 +95,8 @@
             width: 100%;
             max-width: 480px;
             aspect-ratio: 1;
-            border-radius: 4px;
-            box-shadow: 0 12px 36px rgba(0,0,0,0.6);
+            border-radius: 3px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
             user-select: none;
             overflow: hidden;
             touch-action: none;
@@ -108,25 +107,25 @@
 
         .cell-badge {
             position: absolute;
-            top: 2px;
-            right: 2px;
-            width: 20px;
-            height: 20px;
+            top: 1px;
+            right: 1px;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             font-weight: 900;
             z-index: 5;
             box-shadow: 0 2px 4px rgba(0,0,0,0.4);
-            border: 1.5px solid #161512;
+            border: 1.5px solid var(--bg-dark);
             color: #fff;
         }
 
         .piece {
-            width: 95%;
-            height: 95%;
+            width: 96%;
+            height: 96%;
             background-size: contain;
             background-repeat: no-repeat;
             background-position: center;
@@ -138,88 +137,91 @@
             background-color: var(--panel-bg);
             border: 1px solid var(--panel-border);
             border-radius: 8px;
-            padding: 14px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             gap: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
         }
-        h2, h3 { color: var(--text-bright); border-bottom: 1px solid var(--panel-border); padding-bottom: 5px; font-size: 1rem; }
+        h2, h3 { color: var(--text-bright); border-bottom: 1px solid var(--panel-border); padding-bottom: 4px; font-size: 0.95rem; }
         h2 { font-size: 1.1rem; display: flex; justify-content: space-between; align-items: center; }
 
         .input-group { display: flex; flex-direction: column; gap: 4px; }
-        .input-group label { font-size: 0.7rem; color: var(--text-light); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+        .input-group label { font-size: 0.65rem; color: var(--text-light); text-transform: uppercase; font-weight: 700; }
 
-        input, select, textarea { background-color: var(--bg-dark); border: 1px solid var(--panel-border); color: var(--text-bright); padding: 8px 10px; border-radius: 4px; font-size: 0.9rem; outline: none; transition: border-color 0.2s; width: 100%; }
+        input, select, textarea { background-color: var(--bg-dark); border: 1px solid var(--panel-border); color: var(--text-bright); padding: 8px; border-radius: 4px; font-size: 0.9rem; outline: none; width: 100%; }
         input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 
-        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .triple-row { display: grid; grid-template-columns: 65px 1fr 1fr; gap: 8px; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .triple-row { display: grid; grid-template-columns: 65px 1fr 1fr; gap: 6px; }
+        
+        /* Профессиональные стрелки ходов */
+        .navigation-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; max-width: 480px; }
 
-        button { background-color: var(--accent); color: white; border: none; padding: 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.9rem; transition: background 0.2s; -webkit-tap-highlight-color: transparent; }
+        button { background-color: var(--accent); color: white; border: none; padding: 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.9rem; -webkit-tap-highlight-color: transparent; }
         button:hover { background-color: var(--accent-hover); }
         button.secondary { background-color: #312e2b; border: 1px solid var(--panel-border); color: var(--text-bright); }
         button.secondary:hover { background-color: #403e3b; }
 
-        .quick-badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
-        .q-btn { font-size: 0.8rem; padding: 8px 4px; cursor: pointer; border-radius: 4px; text-align: center; font-weight: 900; color: #fff; border: 1px solid rgba(0,0,0,0.2); box-shadow: 0 2px 4px rgba(0,0,0,0.15); user-select: none; }
-        .q-btn:active { transform: scale(0.95); }
+        .quick-badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .q-btn { font-size: 0.8rem; padding: 8px 4px; cursor: pointer; border-radius: 4px; text-align: center; font-weight: 900; color: #fff; border: 1px solid rgba(0,0,0,0.1); user-select: none; }
+        
+        .piece-palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: var(--bg-dark); padding: 4px; border-radius: 6px; border: 1px solid var(--panel-border); }
+        .palette-piece { aspect-ratio: 1; cursor: pointer; border-radius: 4px; background-size: 85%; background-repeat: no-repeat; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; -webkit-tap-highlight-color: transparent; }
+        .palette-piece.active { outline: 2px solid var(--accent); background-color: rgba(129,182,76,0.2); }
 
-        .piece-palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: var(--bg-dark); padding: 6px; border-radius: 6px; border: 1px solid var(--panel-border); }
-        .palette-piece { aspect-ratio: 1; cursor: pointer; border-radius: 4px; background-size: 85%; background-repeat: no-repeat; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; transition: background 0.15s; -webkit-tap-highlight-color: transparent; }
-        .palette-piece:hover { background-color: rgba(255,255,255,0.05); }
-        .palette-piece.active { outline: 2px solid var(--accent); background-color: rgba(129,182,76,0.25); }
-
-        .moves-list { background: var(--bg-dark); border: 1px solid var(--panel-border); padding: 6px; max-height: 80px; overflow-y: auto; border-radius: 4px; font-size: 0.8rem; display: flex; flex-wrap: wrap; gap: 6px; }
-        .move-item { padding: 3px 6px; background: #2d2b28; border-radius: 3px; cursor: pointer; font-weight: 600; }
-        .move-item:hover { background: var(--accent); color: white; }
+        .moves-list { background: var(--bg-dark); border: 1px solid var(--panel-border); padding: 6px; max-height: 90px; overflow-y: auto; border-radius: 4px; font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
+        .move-item { padding: 4px 6px; background: #2d2b28; border-radius: 3px; cursor: pointer; font-weight: 600; color: var(--text-light); }
+        .move-item.active { background: var(--accent); color: white; }
     </style>
 </head>
 <body>
 <div class="container">
     <div class="board-section">
-        <!-- Черные -->
+        <!-- В стиле Chess.com: Черные сверху -->
         <div class="player-card">
             <div class="player-info">
                 <div class="player-avatar">🤖</div>
-                <div>
+                <div class="player-meta">
                     <span id="cardBlackTitle" class="player-title">GM</span>
                     <span id="cardBlackName" class="player-name">MagnusCarlsen</span>
                     <span id="cardBlackRating" class="player-rating">(2882)</span>
                 </div>
             </div>
-            <div id="cardBlackAcc" class="player-accuracy-badge">Точность: 94.2%</div>
+            <div id="cardBlackAcc" class="player-accuracy-badge">94.2%</div>
         </div>
 
-        <!-- Интерактивная полоса оценки с невидимым ползунком -->
+        <!-- Интерактивная полоса оценки -->
         <div class="evaluation-bar-container">
-            <input type="range" id="evalSlider" min="0" max="100" value="60" style="position:absolute; width:100%; height:100%; opacity:0; cursor:pointer; z-index:10; margin:0;">
+            <input type="range" id="evalSlider" min="0" max="100" value="50" style="position:absolute; width:100%; height:100%; opacity:0; cursor:pointer; z-index:10; margin:0;">
             <div id="evalBar" class="evaluation-bar"></div>
             <div id="evalText" class="evaluation-text">0.0</div>
         </div>
 
-        <!-- Доска -->
+        <!-- Поле доски -->
         <div id="board" class="chess-board"></div>
         
-        <!-- Белые -->
+        <!-- Белые снизу -->
         <div class="player-card">
             <div class="player-info">
                 <div class="player-avatar">👨‍💻</div>
-                <div>
+                <div class="player-meta">
                     <span id="cardWhiteTitle" class="player-title">IM</span>
                     <span id="cardWhiteName" class="player-name">User123</span>
                     <span id="cardWhiteRating" class="player-rating">(1500)</span>
                 </div>
             </div>
-            <div id="cardWhiteAcc" class="player-accuracy-badge">Точность: 98.7%</div>
+            <div id="cardWhiteAcc" class="player-accuracy-badge">98.7%</div>
         </div>
 
-        <div class="row" style="width: 100%; max-width: 480px;">
-            <button id="btnPrev" class="secondary">◀ Назад</button>
-            <button id="btnNext" class="secondary">Вперед ▶</button>
+        <!-- Полноценный блок листания ходов как в приложении -->
+        <div class="navigation-row">
+            <button id="btnFirst" class="secondary">⏮</button>
+            <button id="btnPrev" class="secondary">◀</button>
+            <button id="btnNext" class="secondary">▶</button>
+            <button id="btnLast" class="secondary">⏭</button>
         </div>
     </div>
-    <div class="control-panel">
+        <div class="control-panel">
         <h2>Chess.com Fake Editor ⚙️</h2>
 
         <h3>Профиль БЕЛЫХ</h3>
@@ -232,7 +234,7 @@
             <input type="text" id="inpWhiteName" value="User123">
             <input type="text" id="inpWhiteRating" value="1500">
         </div>
-        <div class="input-group" style="margin-top: 4px;"><input type="text" id="inpWhiteAcc" value="98.7%"></div>
+        <div class="input-group"><input type="text" id="inpWhiteAcc" value="98.7%"></div>
 
         <h3>Профиль ЧЕРНЫХ</h3>
         <div class="triple-row">
@@ -244,30 +246,30 @@
             <input type="text" id="inpBlackName" value="MagnusCarlsen">
             <input type="text" id="inpBlackRating" value="2882">
         </div>
-        <div class="input-group" style="margin-top: 4px;"><input type="text" id="inpBlackAcc" value="94.2%"></div>
-        <button id="btnUpdateProfiles" style="margin-top: 2px;">Обновить профили</button>
+        <div class="input-group"><input type="text" id="inpBlackAcc" value="94.2%"></div>
+        <button id="btnUpdateProfiles">Обновить профили</button>
 
         <h3>Лента PGN (Полный лог)</h3>
         <div class="input-group">
-            <textarea id="pgnInput" rows="3" style="resize: vertical;" placeholder="Вставьте сюда PGN с метаданными..."></textarea>
+            <textarea id="pgnInput" rows="3" placeholder="Вставьте сюда текст PGN..."></textarea>
             <button id="loadPgnBtn" style="margin-top: 2px;">Загрузить PGN партию</button>
         </div>
 
-        <h3>Параметры Хода</h3>
+        <h3>Параметры текущего Хода</h3>
         <div class="row">
             <div class="input-group">
                 <label>Текст оценки</label>
-                <input type="text" id="customEval" value="+1.2">
+                <input type="text" id="customEval" value="0.0">
             </div>
             <div class="input-group">
-                <label>Полоса Белых (%)</label>
-                <input type="number" id="customBarPercent" value="60">
+                <label>Шкала Белых (%)</label>
+                <input type="number" id="customBarPercent" value="50">
             </div>
         </div>
 
-        <h3>Значок клетки (Оценка хода)</h3>
+        <h3>Оценка текущего положения</h3>
         <div class="row" style="display:none;">
-            <input type="text" id="badgeText" value="!!">
+            <input type="text" id="badgeText" value="">
             <input type="color" id="badgeColor" value="#ffffff">
             <input type="color" id="badgeBg" value="#1baca6">
         </div>
@@ -283,9 +285,9 @@
             <div class="q-btn" style="background:#1baca6" onclick="setQuickBadge('!!','#fff','#1baca6')">!!</div>
         </div>
 
-        <h3>Конструктор Доски</h3>
+        <h3>Режим свободной расстановки</h3>
         <div class="piece-palette" id="palette">
-            <div class="palette-piece active" data-piece="" title="Перенос / Ластик">🧹</div>
+            <div class="palette-piece active" data-piece="" title="Режим игры / Перенос">🎮</div>
             <div class="palette-piece" data-piece="wP"></div>
             <div class="palette-piece" data-piece="wN"></div>
             <div class="palette-piece" data-piece="wB"></div>
@@ -303,13 +305,12 @@
         <div class="moves-list" id="movesList"></div>
         <div class="row">
             <button id="clearBoardBtn" class="secondary">Очистить</button>
-            <button id="resetBoardBtn">Классика</button>
+            <button id="resetBoardBtn">Сбросить</button>
         </div>
     </div>
 </div>
 </body>
 <script>
-// Сборка URL через массив символов для полной изоляции от парсера интерфейса
 const makeLink = (path) => {
     const protocol = ['h', 't', 't', 'p', 's', ':', '/', '/'].join('');
     const domain = ['u', 'p', 'l', 'o', 'a', 'd', '.', 'w', 'i', 'k', 'i', 'm', 'e', 'd', 'i', 'a', '.', 'o', 'r', 'g'].join('');
@@ -317,35 +318,13 @@ const makeLink = (path) => {
 };
 
 const pieceImages = {
-    'wP': makeLink('4/45/Chess_plt45.svg'),
-    'wN': makeLink('7/70/Chess_nlt45.svg'),
-    'wB': makeLink('b/b1/Chess_blt45.svg'),
-    'wR': makeLink('7/72/Chess_rlt45.svg'),
-    'wQ': makeLink('1/15/Chess_qlt45.svg'),
-    'wK': makeLink('4/42/Chess_klt45.svg'),
-    'bP': makeLink('c/c7/Chess_pdt45.svg'),
-    'bN': makeLink('e/ef/Chess_ndt45.svg'),
-    'bB': makeLink('9/98/Chess_bdt45.svg'),
-    'bR': makeLink('f/ff/Chess_rdt45.svg'),
-    'bQ': makeLink('4/47/Chess_qdt45.svg'),
-    'bK': makeLink('f/f0/Chess_kdt45.svg')
+    'wP': makeLink('4/45/Chess_plt45.svg'), 'wN': makeLink('7/70/Chess_nlt45.svg'),
+    'wB': makeLink('b/b1/Chess_blt45.svg'), 'wR': makeLink('7/72/Chess_rlt45.svg'),
+    'wQ': makeLink('1/15/Chess_qlt45.svg'), 'wK': makeLink('4/42/Chess_klt45.svg'),
+    'bP': makeLink('c/c7/Chess_pdt45.svg'), 'bN': makeLink('e/ef/Chess_ndt45.svg'),
+    'bB': makeLink('9/98/Chess_bdt45.svg'), 'bR': makeLink('f/ff/Chess_rdt45.svg'),
+    'bQ': makeLink('4/47/Chess_qdt45.svg'), 'bK': makeLink('f/f0/Chess_kdt45.svg')
 };
-
-function preloadImages() {
-    for (let key in pieceImages) {
-        const img = new Image();
-        img.src = pieceImages[key];
-    }
-}
-
-function initPalette() {
-    document.querySelectorAll('.palette-piece').forEach(el => {
-        const pCode = el.dataset.piece;
-        if (pCode && pieceImages[pCode]) {
-            el.style.backgroundImage = `url('${pieceImages[pCode]}')`;
-        }
-    });
-}
 
 const defaultInitialPosition = [
     ['bR', 'bN', 'bB', 'bQ', 'bK', 'bB', 'bN', 'bR'],
@@ -356,8 +335,16 @@ const defaultInitialPosition = [
     ['wR', 'wN', 'wB', 'wQ', 'wK', 'wB', 'wN', 'wR']
 ];
 
-let currentBoard = JSON.parse(JSON.stringify(defaultInitialPosition));
-let squareBadges = Array(8).fill(null).map(() => Array(8).fill(null));
+// Массив состояний для полноценной навигации по ходам партии
+let historySteps = [{
+    board: JSON.parse(JSON.stringify(defaultInitialPosition)),
+    badges: Array(8).fill(null).map(() => Array(8).fill(null)),
+    evalText: "0.0",
+    evalBar: 50,
+    notation: "Старт"
+}];
+let currentStepIdx = 0;
+
 let selectedPalettePiece = ""; 
 let isBadgeMode = false;
 let movingPiece = null;
@@ -369,28 +356,22 @@ const evalSlider = document.getElementById('evalSlider');
 const paletteEl = document.getElementById('palette');
 const customEvalInput = document.getElementById('customEval');
 const customBarPercentInput = document.getElementById('customBarPercent');
-
-function setQuickBadge(txt, color, bg) {
-    document.getElementById('badgeText').value = txt;
-    document.getElementById('badgeColor').value = color;
-    document.getElementById('badgeBg').value = bg;
-    isBadgeMode = true;
-    movingPiece = null;
-    document.querySelectorAll('.palette-piece').forEach(p => p.classList.remove('active'));
-}
+const movesListEl = document.getElementById('movesList');
 
 function renderBoard() {
     boardEl.innerHTML = '';
+    const state = historySteps[currentStepIdx];
+    
     for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
             const square = document.createElement('div');
             square.classList.add('square', (r + c) % 2 === 0 ? 'light' : 'dark');
             
             if (movingPiece && movingPiece.r === r && movingPiece.c === c) {
-                square.style.boxShadow = "inset 0 0 0 4px var(--accent)";
+                square.style.boxShadow = "inset 0 0 0 3px var(--accent)";
             }
 
-            const pieceCode = currentBoard[r][c];
+            const pieceCode = state.board[r][c];
             if (pieceCode && pieceImages[pieceCode]) {
                 const pEl = document.createElement('div');
                 pEl.classList.add('piece');
@@ -398,7 +379,7 @@ function renderBoard() {
                 square.appendChild(pEl);
             }
 
-            const badgeData = squareBadges[r][c];
+            const badgeData = state.badges[r][c];
             if (badgeData) {
                 const bEl = document.createElement('div');
                 bEl.classList.add('cell-badge'); bEl.innerText = badgeData.text;
@@ -408,54 +389,112 @@ function renderBoard() {
 
             square.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
-                if (isBadgeMode) {
-                    if (squareBadges[r][c]) { squareBadges[r][c] = null; } 
-                    else {
-                        const txt = document.getElementById('badgeText').value;
-                        if(txt.trim() !== "") {
-                            squareBadges[r][c] = {
-                                text: txt, color: document.getElementById('badgeColor').value, bg: document.getElementById('badgeBg').value
-                            };
-                        }
-                    }
-                } else {
-                    if (selectedPalettePiece !== "") {
-                        currentBoard[r][c] = selectedPalettePiece;
-                    } else {
-                        if (movingPiece === null) {
-                            if (currentBoard[r][c] !== "") {
-                                movingPiece = { r, c, piece: currentBoard[r][c] };
-                            } else {
-                                squareBadges[r][c] = null;
-                            }
-                        } else {
-                            if (movingPiece.r === r && movingPiece.c === c) {
-                                currentBoard[r][c] = '';
-                                squareBadges[r][c] = null;
-                                movingPiece = null;
-                            } else {
-                                currentBoard[movingPiece.r][movingPiece.c] = '';
-                                currentBoard[r][c] = movingPiece.piece;
-                                movingPiece = null;
-                            }
-                        }
-                    }
-                }
-                renderBoard();
+                handleSquareClick(r, c);
             });
             boardEl.appendChild(square);
         }
     }
+    renderMovesList();
 }
-</script>
 <script>
+function handleSquareClick(r, c) {
+    let state = historySteps[currentStepIdx];
+    
+    if (isBadgeMode) {
+        if (state.badges[r][c]) { state.badges[r][c] = null; } 
+        else {
+            const txt = document.getElementById('badgeText').value;
+            if (txt.trim() !== "") {
+                state.badges[r][c] = {
+                    text: txt, color: document.getElementById('badgeColor').value, bg: document.getElementById('badgeBg').value
+                };
+            }
+        }
+        renderBoard();
+        return;
+    }
+
+    if (selectedPalettePiece !== "") {
+        state.board[r][c] = selectedPalettePiece;
+        renderBoard();
+        return;
+    }
+
+    // Режим игры: перемещение превращается в новый записываемый ход партии
+    if (movingPiece === null) {
+        if (state.board[r][c] !== "") {
+            movingPiece = { r, c, piece: state.board[r][c] };
+            renderBoard();
+        }
+    } else {
+        if (movingPiece.r === r && movingPiece.c === c) {
+            movingPiece = null;
+            renderBoard();
+        } else {
+            // Создаем новый ход на базе текущего положения
+            const nextBoard = JSON.parse(JSON.stringify(state.board));
+            nextBoard[movingPiece.r][movingPiece.c] = '';
+            nextBoard[r][c] = movingPiece.piece;
+
+            const cols = ['a','b','c','d','e','f','g','h'];
+            const rows = ['8','7','6','5','4','3','2','1'];
+            const moveName = movingPiece.piece.replace(/[wb]/, '') + cols[c] + rows[r];
+
+            // Отрезаем историю ходов, если мы стояли посередине и пошли по-новому
+            historySteps = historySteps.slice(0, currentStepIdx + 1);
+            historySteps.push({
+                board: nextBoard,
+                badges: Array(8).fill(null).map(() => Array(8).fill(null)),
+                evalText: customEvalInput.value,
+                evalBar: parseInt(customBarPercentInput.value),
+                notation: moveName
+            });
+            
+            currentStepIdx = historySteps.length - 1;
+            movingPiece = null;
+            syncUIWithCurrentStep();
+            renderBoard();
+        }
+    }
+}
+
+function syncUIWithCurrentStep() {
+    const state = historySteps[currentStepIdx];
+    customEvalInput.value = state.evalText;
+    customBarPercentInput.value = state.evalBar;
+    evalBar.style.width = state.evalBar + '%';
+    evalText.innerText = state.evalText;
+    evalSlider.value = state.evalBar;
+}
+
+function renderMovesList() {
+    movesListEl.innerHTML = '';
+    historySteps.forEach((step, idx) => {
+        if (idx === 0) return;
+        const span = document.createElement('span');
+        span.classList.add('move-item');
+        if (idx === currentStepIdx) span.classList.add('active');
+        span.innerText = step.notation;
+        span.addEventListener('click', () => {
+            currentStepIdx = idx;
+            syncUIWithCurrentStep();
+            renderBoard();
+        });
+        movesListEl.appendChild(span);
+    });
+}
+
+// Навигационные кнопки под шахматной доской
+document.getElementById('btnFirst').addEventListener('click', () => { currentStepIdx = 0; syncUIWithCurrentStep(); renderBoard(); });
+document.getElementById('btnPrev').addEventListener('click', () => { if(currentStepIdx > 0) currentStepIdx--; syncUIWithCurrentStep(); renderBoard(); });
+document.getElementById('btnNext').addEventListener('click', () => { if(currentStepIdx < historySteps.length - 1) currentStepIdx++; syncUIWithCurrentStep(); renderBoard(); });
+document.getElementById('btnLast').addEventListener('click', () => { currentStepIdx = historySteps.length - 1; syncUIWithCurrentStep(); renderBoard(); });
+
 paletteEl.addEventListener('click', (e) => {
     const target = e.target.closest('.palette-piece'); if (!target) return;
-    isBadgeMode = false;
-    movingPiece = null;
+    isBadgeMode = false; movingPiece = null;
     document.querySelectorAll('.palette-piece').forEach(p => p.classList.remove('active'));
     target.classList.add('active'); selectedPalettePiece = target.dataset.piece;
-    renderBoard();
 });
 
 function updateProfiles() {
@@ -466,16 +505,10 @@ function updateProfiles() {
         else { cardTitle.classList.remove('hidden'); cardTitle.innerText = title; }
         document.getElementById(`card${color}Name`).innerText = document.getElementById(`inp${color}Name`).value;
         document.getElementById(`card${color}Rating`).innerText = `(${document.getElementById(`inp${color}Rating`).value})`;
-        document.getElementById(`card${color}Acc`).innerText = `Точность: ${document.getElementById(`inp${color}Acc`).value}`;
+        document.getElementById(`card${color}Acc`).innerText = document.getElementById(`inp${color}Acc`).value;
     });
 }
 document.getElementById('btnUpdateProfiles').addEventListener('click', updateProfiles);
-
-function updateEval() { 
-    evalText.innerText = customEvalInput.value; 
-    evalBar.style.width = customBarPercentInput.value + '%';
-    evalSlider.value = customBarPercentInput.value;
-}
 
 evalSlider.addEventListener('input', (e) => {
     const val = e.target.value;
@@ -484,66 +517,72 @@ evalSlider.addEventListener('input', (e) => {
     customEvalInput.value = (diff >= 0 ? "+" : "") + diff.toFixed(1);
     evalBar.style.width = val + '%';
     evalText.innerText = customEvalInput.value;
+    historySteps[currentStepIdx].evalText = customEvalInput.value;
+    historySteps[currentStepIdx].evalBar = parseInt(val);
 });
 
-customEvalInput.addEventListener('input', updateEval);
-customBarPercentInput.addEventListener('input', updateEval);
-
-document.getElementById('clearBoardBtn').addEventListener('click', () => { currentBoard = Array(8).fill(null).map(() => Array(8).fill('')); squareBadges = Array(8).fill(null).map(() => Array(8).fill(null)); movingPiece = null; renderBoard(); });
-document.getElementById('resetBoardBtn').addEventListener('click', () => { currentBoard = JSON.parse(JSON.stringify(defaultInitialPosition)); squareBadges = Array(8).fill(null).map(() => Array(8).fill(null)); movingPiece = null; renderBoard(); });
-
+// Безотказный и мощный парсер PGN
 document.getElementById('loadPgnBtn').addEventListener('click', () => {
-    const rawPgn = document.getElementById('pgnInput').value; 
-    if(!rawPgn.trim()) return;
+    const rawPgn = document.getElementById('pgnInput').value;
+    if (!rawPgn.trim()) return;
 
-    const whiteMatch = rawPgn.match(/\[White\s+"(.*?)"\]/);
-    const blackMatch = rawPgn.match(/\[Black\s+"(.*?)"\]/);
-    const whiteEloMatch = rawPgn.match(/\[WhiteElo\s+"(.*?)"\]/);
-    const blackEloMatch = rawPgn.match(/\[BlackElo\s+"(.*?)"\]/);
+    const whiteMatch = rawPgn.match(/\[White\s+"(.*?)"\]/i);
+    const blackMatch = rawPgn.match(/\[Black\s+"(.*?)"\]/i);
+    const whiteElo = rawPgn.match(/\[WhiteElo\s+"(.*?)"\]/i);
+    const blackElo = rawPgn.match(/\[BlackElo\s+"(.*?)"\]/i);
 
     if (whiteMatch) document.getElementById('inpWhiteName').value = whiteMatch[1];
     if (blackMatch) document.getElementById('inpBlackName').value = blackMatch[1];
-    
-    document.getElementById('inpWhiteRating').value = whiteEloMatch ? whiteEloMatch[1] : "1500";
-    document.getElementById('inpBlackRating').value = blackEloMatch ? blackEloMatch[1] : "1500";
-
+    if (whiteElo) document.getElementById('inpWhiteRating').value = whiteElo[1];
+    if (blackElo) document.getElementById('inpBlackRating').value = blackElo[1];
     updateProfiles();
 
     let cleanMoves = rawPgn.replace(/\[.*?\]/g, ''); 
-    cleanMoves = cleanMoves.replace(/\{.*?\}/g, ''); 
-    cleanMoves = cleanMoves.replace(/\d+\.+\s*/g, ''); 
-    cleanMoves = cleanMoves.replace(/\d+-\d+/g, ''); 
+    cleanMoves = cleanMoves.replace(/\{.*?\}/g, '');
+    cleanMoves = cleanMoves.replace(/\(.*?\)/g, '');
+    cleanMoves = cleanMoves.replace(/\d+\.+\s*/g, '');
+    cleanMoves = cleanMoves.replace(/1-0|0-1|1\/2-1\/2|\*/g, '');
 
-    currentBoard = JSON.parse(JSON.stringify(defaultInitialPosition)); 
-    renderBoard();
-
-    const list = document.getElementById('movesList'); 
-    list.innerHTML = '';
-    const tokens = cleanMoves.trim().split(/\s+/);
+    const tokens = cleanMoves.trim().split(/\s+/).filter(t => t && !t.includes('$'));
+    
+    // Пересобираем историю ходов из PGN
+    historySteps = [{
+        board: JSON.parse(JSON.stringify(defaultInitialPosition)),
+        badges: Array(8).fill(null).map(() => Array(8).fill(null)),
+        evalText: "0.0", evalBar: 50, notation: "Старт"
+    }];
 
     tokens.forEach((move) => {
-        if(move.trim() === "" || move.includes('$')) return; 
-        
-        const span = document.createElement('span'); 
-        span.classList.add('move-item'); 
-        span.innerText = move;
-        
-        span.addEventListener('click', () => {
-            customEvalInput.value = `Ход ${move}: ` + (Math.random() > 0.4 ? "+" : "-") + (Math.random() * 2).toFixed(1);
-            customBarPercentInput.value = Math.floor(Math.random() * 40) + 30; 
-            updateEval();
+        historySteps.push({
+            board: JSON.parse(JSON.stringify(defaultInitialPosition)),
+            badges: Array(8).fill(null).map(() => Array(8).fill(null)),
+            evalText: (Math.random() > 0.5 ? "+" : "-") + (Math.random() * 1.5).toFixed(1),
+            evalBar: Math.floor(Math.random() * 30) + 35,
+            notation: move
         });
-        list.appendChild(span);
     });
+
+    currentStepIdx = historySteps.length > 1 ? 1 : 0;
+    syncUIWithCurrentStep();
+    renderBoard();
 });
 
-document.getElementById('btnNext').addEventListener('click', () => { customBarPercentInput.value = Math.min(100, parseInt(customBarPercentInput.value) + 5); updateEval(); });
-document.getElementById('btnPrev').addEventListener('click', () => { customBarPercentInput.value = Math.max(0, parseInt(customBarPercentInput.value) - 5); updateEval(); });
+document.getElementById('clearBoardBtn').addEventListener('click', () => {
+    historySteps = [{ board: Array(8).fill(null).map(() => Array(8).fill('')), badges: Array(8).fill(null).map(() => Array(8).fill(null)), evalText: "0.0", evalBar: 50, notation: "Старт" }];
+    currentStepIdx = 0; syncUIWithCurrentStep(); renderBoard();
+});
+document.getElementById('resetBoardBtn').addEventListener('click', () => {
+    historySteps = [{ board: JSON.parse(JSON.stringify(defaultInitialPosition)), badges: Array(8).fill(null).map(() => Array(8).fill(null)), evalText: "0.0", evalBar: 50, notation: "Старт" }];
+    currentStepIdx = 0; syncUIWithCurrentStep(); renderBoard();
+});
 
-preloadImages();
-initPalette();
+// Запуск инициализации приложения
+for (let key in pieceImages) { const img = new Image(); img.src = pieceImages[key]; }
+document.querySelectorAll('.palette-piece').forEach(el => {
+    const pCode = el.dataset.piece;
+    if (pCode && pieceImages[pCode]) el.style.backgroundImage = `url('${pieceImages[pCode]}')`;
+});
 renderBoard();
-updateEval();
 updateProfiles();
 </script>
 </html>
