@@ -1,0 +1,16 @@
+{
+  "short_name": "ChessAnalyze",
+  "name": "Chess Game Realtime Analyzer",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#121212",
+  "theme-color": "#121212",
+  "display": "standalone",
+  "orientation": "portrait"
+}
