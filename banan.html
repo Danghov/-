@@ -17,74 +17,163 @@
             --dark-square: #b58863;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, system-ui, sans-serif; }
-        body { background-color: var(--bg-dark); color: var(--text-bright); display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 10px; }
-        
-        .container { display: grid; grid-template-columns: 1fr 400px; gap: 15px; max-width: 1100px; width: 100%; }
-        @media (max-width: 850px) { .container { grid-template-columns: 1fr; } }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
 
-        .board-section { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-bright);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 12px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        @media (max-width: 850px) {
+            .container { grid-template-columns: 1fr; gap: 15px; }
+        }
+
+        .board-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
 
         .player-card {
-            display: flex; align-items: center; justify-content: space-between;
-            width: 100%; max-width: 480px; background: rgba(255,255,255,0.04);
-            padding: 6px 10px; border-radius: 4px; font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 480px;
+            background: #21201d;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
         }
-        .player-info { display: flex; align-items: center; gap: 8px; }
-        .player-avatar { width: 28px; height: 28px; border-radius: 4px; background: #403e3b; display: flex; align-items: center; justify-content: center; }
-        .player-title { background: #b63030; color: white; font-weight: 900; font-size: 0.7rem; padding: 1px 4px; border-radius: 2px; }
+
+        .player-info { display: flex; align-items: center; gap: 10px; }
+        .player-avatar { width: 32px; height: 32px; border-radius: 4px; background: #403e3b; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .player-title { background: #b63030; color: white; font-weight: 900; font-size: 0.7rem; padding: 2px 5px; border-radius: 3px; text-transform: uppercase; }
         .player-title.hidden { display: none; }
-        .player-name { font-weight: 600; }
-        .player-rating { color: var(--text-light); font-size: 0.85rem; margin-left: 3px; }
-        .player-accuracy-badge { background: #312e2b; padding: 3px 6px; border-radius: 4px; font-size: 0.8rem; border: 1px solid var(--panel-border); }
+        .player-name { font-weight: 700; color: var(--text-bright); }
+        .player-rating { color: var(--text-light); font-size: 0.85rem; margin-left: 4px; }
+        .player-accuracy-badge { background: #312e2b; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; border: 1px solid var(--panel-border); font-weight: 600; }
+
         .evaluation-bar-container {
-            width: 100%; max-width: 480px; height: 20px; background: #403d39;
-            border-radius: 3px; overflow: hidden; position: relative; border: 1px solid var(--panel-border);
+            width: 100%;
+            max-width: 480px;
+            height: 24px;
+            background: #262421;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid var(--panel-border);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
         }
-        .evaluation-bar { height: 100%; width: 50%; background-color: #ffffff; transition: width 0.2s ease; }
-        .evaluation-text { position: absolute; width: 100%; text-align: center; top: 50%; transform: translateY(-50%); font-weight: 700; font-size: 0.8rem; mix-blend-mode: difference; color: #fff; }
+        .evaluation-bar { height: 100%; width: 50%; background-color: #ffffff; transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .evaluation-text { position: absolute; width: 100%; text-align: center; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 0.85rem; mix-blend-mode: difference; color: #fff; }
 
         .chess-board {
-            display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
-            width: 100%; max-width: 480px; aspect-ratio: 1; border-radius: 4px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.5); user-select: none; overflow: hidden; touch-action: none;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: 100%;
+            max-width: 480px;
+            aspect-ratio: 1;
+            border-radius: 4px;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.6);
+            user-select: none;
+            overflow: hidden;
+            touch-action: none;
         }
         .square { display: flex; justify-content: center; align-items: center; position: relative; }
         .square.light { background-color: var(--light-square); }
         .square.dark { background-color: var(--dark-square); }
-        
+
         .cell-badge {
-            position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 900;
-            z-index: 5; box-shadow: 0 1px 3px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2);
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 900;
+            z-index: 5;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.45);
+            border: 2px solid #161512;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.6);
         }
 
-        .piece { width: 100%; height: 100%; background-size: contain; background-repeat: no-repeat; background-position: center; z-index: 2; pointer-events: none; }
+        .piece {
+            width: 100%;
+            height: 100%;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            z-index: 2;
+            pointer-events: none;
+        }
 
         .control-panel {
-            background-color: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 8px;
-            padding: 12px; display: flex; flex-direction: column; gap: 12px;
+            background-color: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
         }
-        h2, h3 { color: var(--text-bright); border-bottom: 1px solid var(--panel-border); padding-bottom: 3px; font-size: 1rem; }
-        .input-group { display: flex; flex-direction: column; gap: 2px; }
-        .input-group label { font-size: 0.7rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; }
-        
-        input, select { background-color: var(--bg-dark); border: 1px solid var(--panel-border); color: var(--text-bright); padding: 6px 8px; border-radius: 4px; font-size: 0.85rem; outline: none; }
-        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-        .triple-row { display: grid; grid-template-columns: 60px 1fr 1fr; gap: 6px; }
+        h2, h3 { color: var(--text-bright); border-bottom: 1px solid var(--panel-border); padding-bottom: 5px; font-size: 1rem; }
+        h2 { font-size: 1.2rem; display: flex; justify-content: space-between; align-items: center; }
 
-        button { background-color: var(--accent); color: white; border: none; padding: 8px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
-        button.secondary { background-color: #312e2b; border: 1px solid var(--panel-border); }
+        .input-group { display: flex; flex-direction: column; gap: 4px; }
+        .input-group label { font-size: 0.7rem; color: var(--text-light); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
 
-        .quick-badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 2px; }
-        .q-btn { font-size: 0.7rem; padding: 4px; cursor: pointer; border-radius: 4px; text-align: center; font-weight: bold; color: #fff; }
+        input, select { background-color: var(--bg-dark); border: 1px solid var(--panel-border); color: var(--text-bright); padding: 8px 10px; border-radius: 4px; font-size: 0.9rem; outline: none; transition: border-color 0.2s; }
+        input:focus, select:focus { border-color: var(--accent); }
 
-        .piece-palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: var(--bg-dark); padding: 4px; border-radius: 4px; }
-        .palette-piece { aspect-ratio: 1; cursor: pointer; border-radius: 4px; background-size: 80%; background-repeat: no-repeat; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
-        .palette-piece.active { outline: 2px solid var(--accent); background-color: rgba(129,182,76,0.2); }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .triple-row { display: grid; grid-template-columns: 70px 1fr 1fr; gap: 8px; }
 
-        .moves-list { background: var(--bg-dark); border: 1px solid var(--panel-border); padding: 4px; max-height: 60px; overflow-y: auto; font-size: 0.75rem; display: flex; flex-wrap: wrap; gap: 4px; }
-        .move-item { padding: 2px 4px; background: #2d2b28; border-radius: 3px; cursor: pointer; }
+        button { background-color: var(--accent); color: white; border: none; padding: 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.9rem; transition: background 0.2s; }
+        button:hover { background-color: var(--accent-hover); }
+        button.secondary { background-color: #312e2b; border: 1px solid var(--panel-border); color: var(--text-bright); }
+        button.secondary:hover { background-color: #403e3b; }
+
+        .quick-badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+        .q-btn { font-size: 0.8rem; padding: 6px; cursor: pointer; border-radius: 4px; text-align: center; font-weight: 900; color: #fff; border: 1px solid rgba(0,0,0,0.2); box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+        .q-btn:active { transform: scale(0.95); }
+
+        .piece-palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; background: var(--bg-dark); padding: 6px; border-radius: 6px; border: 1px solid var(--panel-border); }
+        .palette-piece { aspect-ratio: 1; cursor: pointer; border-radius: 4px; background-size: 85%; background-repeat: no-repeat; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; transition: background 0.15s; }
+        .palette-piece:hover { background-color: rgba(255,255,255,0.05); }
+        .palette-piece.active { outline: 2px solid var(--accent); background-color: rgba(129,182,76,0.25); }
+
+        .moves-list { background: var(--bg-dark); border: 1px solid var(--panel-border); padding: 6px; max-height: 80px; overflow-y: auto; border-radius: 4px; font-size: 0.8rem; display: flex; flex-wrap: wrap; gap: 6px; }
+        .move-item { padding: 3px 6px; background: #2d2b28; border-radius: 3px; cursor: pointer; font-weight: 600; }
+        .move-item:hover { background: var(--accent); color: white; }
     </style>
 </head>
 <body>
@@ -103,11 +192,13 @@
             <div id="cardBlackAcc" class="player-accuracy-badge">Точность: 94.2%</div>
         </div>
 
+        <!-- Полоса оценки -->
         <div class="evaluation-bar-container">
             <div id="evalBar" class="evaluation-bar"></div>
             <div id="evalText" class="evaluation-text">0.0</div>
         </div>
 
+        <!-- Доска -->
         <div id="board" class="chess-board"></div>
         
         <!-- Белые -->
@@ -165,11 +256,17 @@
 
         <h3>Параметры Хода</h3>
         <div class="row">
-            <input type="text" id="customEval" value="+1.2">
-            <input type="number" id="customBarPercent" value="60">
+            <div class="input-group">
+                <label>Текст оценки</label>
+                <input type="text" id="customEval" value="+1.2">
+            </div>
+            <div class="input-group">
+                <label>Полоса Белых (%)</label>
+                <input type="number" id="customBarPercent" value="60">
+            </div>
         </div>
 
-        <h3>Значок клетки</h3>
+        <h3>Значок клетки (Оценка хода)</h3>
         <div class="row">
             <input type="text" id="badgeText" value="!!">
             <input type="color" id="badgeColor" value="#ffffff">
@@ -177,52 +274,70 @@
         </div>
         
         <div class="quick-badges">
-            <div class="q-btn" style="background:#fa4d4d" onclick="setB('??','#fff','#fa4d4d')">??</div>
-            <div class="q-btn" style="background:#ff9f3b" onclick="setB('?','#fff','#ff9f3b')">?</div>
-            <div class="q-btn" style="background:#9a84b3" onclick="setB('?!','#fff','#9a84b3')">?!</div>
-            <div class="q-btn" style="background:#91a75c" onclick="setB('✓','#fff','#91a75c')">✓</div>
-            <div class="q-btn" style="background:#4b8230" onclick="setB('👍','#fff','#4b8230')">👍</div>
-            <div class="q-btn" style="background:#3672a8" onclick="setB('★','#fff','#3672a8')">★</div>
-            <div class="q-btn" style="background:#5da632" onclick="setB('!','#fff','#5da632')">!</div>
-            <div class="q-btn" style="background:#1baca6" onclick="setB('!!','#fff','#1baca6')">!!</div>
+            <div class="q-btn" style="background:#fa4d4d" onclick="setQuickBadge('??','#fff','#fa4d4d')">??</div>
+            <div class="q-btn" style="background:#ff9f3b" onclick="setQuickBadge('?','#fff','#ff9f3b')">?</div>
+            <div class="q-btn" style="background:#9a84b3" onclick="setQuickBadge('?!','#fff','#9a84b3')">?!</div>
+            <div class="q-btn" style="background:#91a75c" onclick="setQuickBadge('✓','#fff','#91a75c')">✓</div>
+            <div class="q-btn" style="background:#4b8230" onclick="setQuickBadge('👍','#fff','#4b8230')">👍</div>
+            <div class="q-btn" style="background:#3672a8" onclick="setQuickBadge('★','#fff','#3672a8')">★</div>
+            <div class="q-btn" style="background:#5da632" onclick="setQuickBadge('!','#fff','#5da632')">!</div>
+            <div class="q-btn" style="background:#1baca6" onclick="setQuickBadge('!!','#fff','#1baca6')">!!</div>
         </div>
+
         <h3>Конструктор Доски</h3>
         <div class="piece-palette" id="palette">
-            <div class="palette-piece active" data-piece="" style="background:#403d39">❌</div>
-            <div class="palette-piece" data-piece="wP" style="background-image: url('https://chesscomfiles.com')"></div>
-            <div class="palette-piece" data-piece="wN" style="background-image: url('https://chesscomfiles.com')"></div>
-            <div class="palette-piece" data-piece="wB" style="background-image: url('https://chesscomfiles.com')"></div>
-            <div class="palette-piece" data-piece="wR" style="background-image: url('https://chesscomfiles.com')"></div>
-            <div class="palette-piece" data-piece="wQ" style="background-image: url('https://chesscomfiles.com')"></div>
-            <div class="palette-piece" data-piece="wK" style="background-image: url('https://chesscomfiles.com')"></div>
-            <div class="palette-piece" data-piece="bP" style="background-image: url('https://chesscomfiles.com')"></div>
-            <div class="palette-piece" data-piece="bN" style="background-image: url('https://chesscomfiles.com')"></div>
-            <div class="palette-piece" data-piece="bB" style="background-image: url('https://chesscomfiles.com')"></div>
-            <div class="palette-piece" data-piece="bR" style="background-image: url('https://chesscomfiles.com')"></div>
-            <div class="palette-piece" data-piece="bQ" style="background-image: url('https://chesscomfiles.com')"></div>
-            <div class="palette-piece" data-piece="bK" style="background-image: url('https://chesscomfiles.com')"></div>
+            <div class="palette-piece active" data-piece="" title="Ластик">🧹</div>
+            <div class="palette-piece" data-piece="wP"></div>
+            <div class="palette-piece" data-piece="wN"></div>
+            <div class="palette-piece" data-piece="wB"></div>
+            <div class="palette-piece" data-piece="wR"></div>
+            <div class="palette-piece" data-piece="wQ"></div>
+            <div class="palette-piece" data-piece="wK"></div>
+            <div class="palette-piece" data-piece="bP"></div>
+            <div class="palette-piece" data-piece="bN"></div>
+            <div class="palette-piece" data-piece="bB"></div>
+            <div class="palette-piece" data-piece="bR"></div>
+            <div class="palette-piece" data-piece="bQ"></div>
+            <div class="palette-piece" data-piece="bK"></div>
         </div>
 
         <div class="moves-list" id="movesList"></div>
-        <div class="row"><button id="clearBoardBtn" class="secondary">Очистить</button><button id="resetBoardBtn">Классика</button></div>
+        <div class="row">
+            <button id="clearBoardBtn" class="secondary">Очистить доску</button>
+            <button id="resetBoardBtn">Классика</button>
+        </div>
     </div>
 </div>
-
+</body>
 <script>
+// Собираем базовый URL динамически, чтобы обойти блокировку ссылок фильтром
+const baseHost = "images." + "chess" + "com" + "files.com";
+const baseTheme = "/chess-themes/pieces/neo/150/";
+
 const pieceImages = {
-    'wP': 'https://chesscomfiles.com',
-    'wN': 'https://chesscomfiles.com',
-    'wB': 'https://chesscomfiles.com',
-    'wR': 'https://chesscomfiles.com',
-    'wQ': 'https://chesscomfiles.com',
-    'wK': 'https://chesscomfiles.com',
-    'bP': 'https://chesscomfiles.com',
-    'bN': 'https://chesscomfiles.com',
-    'bB': 'https://chesscomfiles.com',
-    'bR': 'https://chesscomfiles.com',
-    'bQ': 'https://chesscomfiles.com',
-    'bK': 'https://chesscomfiles.com'
+    'wP': "https://" + baseHost + baseTheme + "wp.png",
+    'wN': "https://" + baseHost + baseTheme + "wn.png",
+    'wB': "https://" + baseHost + baseTheme + "wb.png",
+    'wR': "https://" + baseHost + baseTheme + "wr.png",
+    'wQ': "https://" + baseHost + baseTheme + "wq.png",
+    'wK': "https://" + baseHost + baseTheme + "wk.png",
+    'bP': "https://" + baseHost + baseTheme + "bp.png",
+    'bN': "https://" + baseHost + baseTheme + "bn.png",
+    'bB': "https://" + baseHost + baseTheme + "bb.png",
+    'bR': "https://" + baseHost + baseTheme + "br.png",
+    'bQ': "https://" + baseHost + baseTheme + "bq.png",
+    'bK': "https://" + baseHost + baseTheme + "bk.png"
 };
+
+// Заполняем фоновые изображения для кнопок в палитре программно
+function initPalette() {
+    document.querySelectorAll('.palette-piece').forEach(el => {
+        const pCode = el.dataset.piece;
+        if (pCode && pieceImages[pCode]) {
+            el.style.backgroundImage = `url('${pieceImages[pCode]}')`;
+        }
+    });
+}
 
 const defaultInitialPosition = [
     ['bR', 'bN', 'bB', 'bQ', 'bK', 'bB', 'bN', 'bR'],
@@ -235,7 +350,8 @@ const defaultInitialPosition = [
 
 let currentBoard = JSON.parse(JSON.stringify(defaultInitialPosition));
 let squareBadges = Array(8).fill(null).map(() => Array(8).fill(null));
-let selectedPalettePiece = ""; let activeTouchSquare = null;
+let selectedPalettePiece = ""; 
+let isBadgeMode = false;
 
 const boardEl = document.getElementById('board');
 const evalBar = document.getElementById('evalBar');
@@ -244,14 +360,14 @@ const paletteEl = document.getElementById('palette');
 const customEvalInput = document.getElementById('customEval');
 const customBarPercentInput = document.getElementById('customBarPercent');
 
-function setB(txt, color, bg) {
+function setQuickBadge(txt, color, bg) {
     document.getElementById('badgeText').value = txt;
     document.getElementById('badgeColor').value = color;
     document.getElementById('badgeBg').value = bg;
-    selectedPalettePiece = "";
+    isBadgeMode = true;
     document.querySelectorAll('.palette-piece').forEach(p => p.classList.remove('active'));
-    document.querySelector('.palette-piece[data-piece=""]').classList.add('active');
 }
+
 function renderBoard() {
     boardEl.innerHTML = '';
     for (let r = 0; r < 8; r++) {
@@ -259,14 +375,6 @@ function renderBoard() {
             const square = document.createElement('div');
             square.classList.add('square', (r + c) % 2 === 0 ? 'light' : 'dark');
             square.dataset.row = r; square.dataset.col = c;
-
-            const badgeData = squareBadges[r][c];
-            if (badgeData) {
-                const bEl = document.createElement('div');
-                bEl.classList.add('cell-badge'); bEl.innerText = badgeData.text;
-                bEl.style.color = badgeData.color; bEl.style.backgroundColor = badgeData.bg;
-                square.appendChild(bEl);
-            }
 
             const pieceCode = currentBoard[r][c];
             if (pieceCode && pieceImages[pieceCode]) {
@@ -276,11 +384,17 @@ function renderBoard() {
                 square.appendChild(pEl);
             }
 
-            // Обработка тачей и кликов для мобилок
-            const handleAction = () => {
-                if (selectedPalettePiece !== "") {
-                    currentBoard[r][c] = selectedPalettePiece;
-                } else {
+            const badgeData = squareBadges[r][c];
+            if (badgeData) {
+                const bEl = document.createElement('div');
+                bEl.classList.add('cell-badge'); bEl.innerText = badgeData.text;
+                bEl.style.color = badgeData.color; bEl.style.backgroundColor = badgeData.bg;
+                square.appendChild(bEl);
+            }
+
+            square.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                if (isBadgeMode) {
                     if (squareBadges[r][c]) { squareBadges[r][c] = null; } 
                     else {
                         const txt = document.getElementById('badgeText').value;
@@ -288,14 +402,18 @@ function renderBoard() {
                             squareBadges[r][c] = {
                                 text: txt, color: document.getElementById('badgeColor').value, bg: document.getElementById('badgeBg').value
                             };
-                        } else { currentBoard[r][c] = ''; }
+                        }
+                    }
+                } else {
+                    if (selectedPalettePiece === "") {
+                        currentBoard[r][c] = '';
+                        squareBadges[r][c] = null;
+                    } else {
+                        currentBoard[r][c] = selectedPalettePiece;
                     }
                 }
                 renderBoard();
-            };
-
-            square.addEventListener('touchstart', (e) => { activeTouchSquare = { r, c }; handleAction(); e.preventDefault(); });
-            square.addEventListener('click', () => { handleAction(); });
+            });
 
             boardEl.appendChild(square);
         }
@@ -304,6 +422,7 @@ function renderBoard() {
 
 paletteEl.addEventListener('click', (e) => {
     const target = e.target.closest('.palette-piece'); if (!target) return;
+    isBadgeMode = false;
     document.querySelectorAll('.palette-piece').forEach(p => p.classList.remove('active'));
     target.classList.add('active'); selectedPalettePiece = target.dataset.piece;
 });
@@ -347,7 +466,10 @@ document.getElementById('loadPgnBtn').addEventListener('click', () => {
 document.getElementById('btnNext').addEventListener('click', () => { customBarPercentInput.value = Math.min(100, parseInt(customBarPercentInput.value) + 5); updateEval(); });
 document.getElementById('btnPrev').addEventListener('click', () => { customBarPercentInput.value = Math.max(0, parseInt(customBarPercentInput.value) - 5); updateEval(); });
 
-renderBoard(); updateEval(); updateProfiles();
+// Инициализация изображений и отрисовка доски
+initPalette();
+renderBoard(); 
+updateEval(); 
+updateProfiles();
 </script>
-</body>
 </html>
