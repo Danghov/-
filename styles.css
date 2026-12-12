@@ -1,0 +1,361 @@
+/* Общие настройки для эффекта нативного приложения */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    background-color: #121212;
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+}
+
+/* Экраны приложения */
+.screen {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    flex-direction: column;
+}
+
+.screen.active {
+    display: flex;
+}
+
+/* Экран импорта */
+#import-screen {
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.welcome-box {
+    width: 100%;
+    max-width: 400px;
+    background: #1e1e1e;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    text-align: center;
+}
+
+.welcome-box h2 {
+    color: #fff;
+    margin-bottom: 10px;
+}
+
+.welcome-box p {
+    color: #aaa;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+textarea {
+    width: 100%;
+    height: 180px;
+    background: #2a2a2a;
+    border: 1px solid #3a3a3a;
+    border-radius: 8px;
+    color: #fff;
+    padding: 12px;
+    font-family: monospace;
+    font-size: 13px;
+    resize: none;
+    outline: none;
+    margin-bottom: 20px;
+}
+
+.main-btn {
+    width: 100%;
+    padding: 14px;
+    background: #81b64c;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.main-btn:active {
+    background: #6a993e;
+}
+
+/* Верхняя панель статистики и игроков */
+.top-stats-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1a1a1a;
+    padding: 12px 16px;
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.player-stat {
+    display: flex;
+    flex-direction: column;
+    width: 42%;
+}
+
+.black-player {
+    text-align: right;
+    align-items: flex-end;
+}
+
+.white-player {
+    text-align: left;
+    align-items: flex-start;
+}
+
+/* Плашки Title (GM, CM) */
+.title-badge {
+    background: #b63030;
+    color: #fff;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 1px 4px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+.black-player .title-badge {
+    margin-right: 0;
+    margin-left: 5px;
+}
+
+.player-name {
+    font-size: 15px;
+    font-weight: bold;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.accuracy-badge {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 4px 0;
+    color: #81b64c;
+}
+
+.est-rating {
+    font-size: 11px;
+    color: #888;
+}
+
+.vs-divider {
+    font-size: 12px;
+    font-weight: bold;
+    color: #555;
+}
+
+/* Контейнер доски и полосы оценки */
+.board-container {
+    display: flex;
+    width: 100%;
+    position: relative;
+    background: #121212;
+}
+
+/* Полоса оценки (Eval Bar) */
+.eval-bar-wrapper {
+    width: 24px;
+    height: 100vw; /* Квадратная по ширине экрана */
+    max-height: 100vw;
+    background: #312e2b; /* Цвет черных */
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    transition: all 0.3s ease;
+}
+
+#eval-bar-fill {
+    width: 100%;
+    height: 50%; /* Начинаем ровно посередине */
+    background: #ffffff; /* Цвет белых */
+    transition: height 0.4s ease-out;
+}
+
+#eval-text {
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    font-size: 10px;
+    font-weight: bold;
+    color: #fff;
+    mix-blend-mode: difference;
+    z-index: 5;
+    bottom: 6px;
+}
+
+/* Шахматная доска */
+#chess-board {
+    flex: 1;
+    height: 100vw;
+    max-height: 100vw;
+    background: #262421;
+}
+
+/* Слой для кастомных взрывных анимаций ходов (!!, ??) */
+#animation-layer {
+    position: absolute;
+    top: 0;
+    left: 24px; /* Учитывая Eval Bar */
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* Стилизация всплывающих иконок оценки (!!, ?? и т.д.) */
+.eval-icon-pop {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 16px;
+    color: white;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+    transform: scale(0);
+    animation: popInAndUp 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Цвета для классификации ходов в стиле шахматных сайтов */
+.pop-brilliant { background: #1baca6; border: 2px solid #fff; } /* !! */
+.pop-great { background: #5c8bb0; } /* ! */
+.pop-best { background: #81b64c; } /* Лучший */
+.pop-book { background: #a8876a; } /* Книга */
+.pop-mistake { background: #f7c04a; } /* ? */
+.pop-blunder { background: #b63030; } /* ?? */
+
+@keyframes popInAndUp {
+    0% { transform: scale(0) translateY(0); opacity: 0; }
+    20% { transform: scale(1.3) translateY(-10px); opacity: 1; }
+    35% { transform: scale(1) translateY(-10px); }
+    80% { opacity: 1; }
+    100% { transform: translateY(-30px); opacity: 0; }
+}
+
+/* Панель анализа под доской */
+.analysis-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #161513;
+    padding: 12px;
+}
+
+.engine-lines {
+    background: #1f1e1c;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.line-row {
+    margin-bottom: 4px;
+    color: #ccc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.line-num {
+    color: #81b64c;
+    font-weight: bold;
+    margin-right: 6px;
+}
+
+/* Сетка со списком ходов */
+.moves-list-wrapper {
+    flex: 1;
+    background: #11100f;
+    border-radius: 8px;
+    padding: 8px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+    border: 1px solid #222;
+}
+
+.moves-grid {
+    display: grid;
+    grid-template-columns: 40px 1fr 1fr;
+    grid-gap: 6px;
+    font-size: 14px;
+    align-content: start;
+}
+
+.move-num-cell {
+    color: #666;
+    padding: 4px;
+    text-align: center;
+}
+
+.move-click-cell {
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: #ddd;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.move-click-cell.active {
+    background: #2d2b28;
+    color: #fff;
+    font-weight: bold;
+}
+
+/* Маленькие маркеры оценки в списке ходов */
+.move-badge {
+    font-size: 10px;
+    font-weight: bold;
+    padding: 1px 4px;
+    border-radius: 3px;
+    margin-left: 4px;
+}
+
+/* Кнопки навигации по партии */
+.control-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ctrl-btn {
+    flex: 1;
+    padding: 12px;
+    background: #272522;
+    border: none;
+    border-radius: 6px;
+    color: #ccc;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.ctrl-btn:active {
+    background: #383530;
+    color: #fff;
+}
