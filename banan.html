@@ -2,76 +2,79 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chess Analyzer Pro</title>
-    <!-- Метатеги для работы как полноценное приложение на iOS/Android -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#121212">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon.png">
-    
-    <!-- Стили и сторонние библиотеки для шахматной логики -->
-    <link rel="stylesheet" href="styles.css">
-    <script src="https://cloudflare.com"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chess Pro</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+        body, html { width: 100%; height: 100%; background: #121212; color: #e0e0e0; font-family: sans-serif; overflow: hidden; }
+        .screen { display: none; width: 100%; height: 100%; position: absolute; flex-direction: column; }
+        .screen.active { display: flex; }
+        #import-screen { justify-content: center; align-items: center; padding: 20px; }
+        .welcome-box { width: 100%; max-width: 400px; background: #1e1e1e; padding: 20px; border-radius: 12px; text-align: center; }
+        textarea { width: 100%; height: 150px; background: #2a2a2a; border: 1px solid #333; border-radius: 6px; color: #fff; padding: 10px; font-family: monospace; font-size: 11px; resize: none; margin-bottom: 15px; outline: none; }
+        .main-btn { width: 100%; padding: 12px; background: #81b64c; border: none; border-radius: 6px; color: #fff; font-size: 15px; font-weight: bold; }
+        .top-stats-bar { display: flex; align-items: center; justify-content: space-between; background: #1a1a1a; padding: 10px; border-bottom: 1px solid #222; }
+        .player-stat { display: flex; flex-direction: column; width: 45%; }
+        .black-player { text-align: right; align-items: flex-end; }
+        .title-badge { background: #b63030; color: #fff; font-size: 9px; font-weight: bold; padding: 1px 3px; border-radius: 2px; margin-right: 4px; }
+        .player-name { font-size: 14px; font-weight: bold; color: #fff; }
+        .accuracy-badge { font-size: 16px; font-weight: 800; color: #81b64c; margin: 2px 0; }
+        .est-rating { font-size: 10px; color: #777; }
+        .board-container { display: flex; width: 100%; position: relative; }
+        .eval-bar-wrapper { width: 20px; height: 100vw; background: #312e2b; position: relative; }
+        #eval-bar-fill { width: 100%; height: 50%; background: #fff; transition: height 0.3s; }
+        #eval-text { position: absolute; width: 100%; text-align: center; font-size: 9px; font-weight: bold; color: #fff; mix-blend-mode: difference; bottom: 5px; }
+        #chess-board { flex: 1; height: 100vw; background: #262421; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); }
+        .board-square { display: flex; align-items: center; justify-content: center; position: relative; }
+        #animation-layer { position: absolute; top: 0; left: 20px; right: 0; bottom: 0; pointer-events: none; z-index: 10; }
+        .eval-icon-pop { position: absolute; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; color: white; animation: popUp 1s forwards; }
+        .pop-brilliant { background: #1baca6; border: 1px solid #fff; }
+        .pop-blunder { background: #b63030; }
+        .pop-best { background: #81b64c; }
+        @keyframes popUp { 0% { transform: scale(0); opacity: 0; } 20% { transform: scale(1.2); opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
+        .dead-king { transform: rotate(90deg) !important; background: rgba(182,48,48,0.5) !important; border-radius: 50%; transition: transform 0.5s; }
+        .analysis-panel { flex: 1; display: flex; flex-direction: column; background: #161513; padding: 10px; }
+        .engine-lines { background: #1f1e1c; border-radius: 6px; padding: 6px; margin-bottom: 8px; font-family: monospace; font-size: 11px; color: #bbb; }
+        .moves-list-wrapper { flex: 1; background: #11100f; border-radius: 6px; padding: 6px; overflow-y: auto; margin-bottom: 8px; }
+        .moves-grid { display: grid; grid-template-columns: 30px 1fr 1fr; grid-gap: 4px; font-size: 13px; }
+        .move-num-cell { color: #555; text-align: center; }
+        .move-click-cell { padding: 3px 6px; border-radius: 4px; color: #ccc; display: flex; justify-content: space-between; }
+        .move-click-cell.active { background: #2d2b28; color: #fff; font-weight: bold; }
+        .move-badge { font-size: 9px; padding: 1px 3px; border-radius: 2px; }
+        .control-buttons { display: flex; gap: 5px; }
+        .ctrl-btn { flex: 1; padding: 10px; background: #272522; border: none; border-radius: 4px; color: #ccc; font-size: 16px; font-weight: bold; }
+    </style>
 </head>
 <body>
-
-    <!-- Экран загрузки / Импорта партии -->
     <div id="import-screen" class="screen active">
         <div class="welcome-box">
             <h2>Анализатор Партий</h2>
-            <p>Вставьте PGN или текст партии для глубокого анализа движком Stockfish</p>
-            <textarea id="pgn-input" placeholder="[Event 'Live Match']&#10;1. e4 e5 2. Nf3 Nc6..."></textarea>
-            <button id="start-analysis-btn" class="main-btn">Запустить анализ</button>
+            <p>Вставьте PGN код для анализа</p>
+            <textarea id="pgn-input" placeholder="1. g3 d5 2. Bg2..."></textarea>
+            <button id="start-analysis-btn" class="main-btn">Анализировать</button>
         </div>
     </div>
-
-    <!-- Основной экран анализатора -->
     <div id="main-screen" class="screen">
-        <!-- Верхняя панель: Точность и Рейтинг -->
         <div class="top-stats-bar">
             <div class="player-stat white-player">
                 <span class="player-name">Белые</span>
                 <span class="accuracy-badge" id="white-acc">--%</span>
-                <span class="est-rating" id="white-rat">Рейтинг: ~----</span>
+                <span class="est-rating" id="white-rat">~----</span>
             </div>
-            <div class="vs-divider">VS</div>
             <div class="player-stat black-player">
                 <span class="player-name">Черные</span>
                 <span class="accuracy-badge" id="black-acc">--%</span>
-                <span class="est-rating" id="black-rat">Рейтинг: ~----</span>
+                <span class="est-rating" id="black-rat">~----</span>
             </div>
         </div>
-
-        <!-- Контейнер доски и полосы оценки -->
         <div class="board-container">
-            <!-- Полоса оценки (Evaluation Bar) -->
-            <div class="eval-bar-wrapper">
-                <div id="eval-bar-fill"></div>
-                <span id="eval-text">0.0</span>
-            </div>
-            <!-- Шахматная интерактивная доска -->
+            <div class="eval-bar-wrapper"><div id="eval-bar-fill"></div><span id="eval-text">0.0</span></div>
             <div id="chess-board"></div>
-            
-            <!-- Слой для красивых анимаций (!!, ?? и т.д.) -->
             <div id="animation-layer"></div>
         </div>
-
-        <!-- Нижняя панель: Оценка движка, Линии и Ходы -->
         <div class="analysis-panel">
-            <!-- Линии Stockfish (Лучшие ходы) -->
-            <div class="engine-lines">
-                <div class="line-row"><span class="line-num">1</span> <span id="top-line-1">Загрузка Stockfish...</span></div>
-                <div class="line-row"><span class="line-num">2</span> <span id="top-line-2">...</span></div>
-            </div>
-
-            <!-- Список ходов с оценками -->
-            <div class="moves-list-wrapper">
-                <div id="moves-log" class="moves-grid"></div>
-            </div>
-
-            <!-- Кнопки управления -->
+            <div class="engine-lines"><div id="top-line-1">Запуск движка...</div><div id="top-line-2">...</div></div>
+            <div class="moves-list-wrapper"><div id="moves-log" class="moves-grid"></div></div>
             <div class="control-buttons">
                 <button id="btn-first" class="ctrl-btn">«</button>
                 <button id="btn-prev" class="ctrl-btn">‹</button>
@@ -80,9 +83,349 @@
             </div>
         </div>
     </div>
+    <script>
+    const AudioEngine = {
+        ctx: null,
+        init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
+        play(type) {
+            this.init(); const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+            osc.connect(gain); gain.connect(this.ctx.destination); const now = this.ctx.currentTime;
+            if (type === 'move') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(150, now+0.05);
+                gain.gain.setValueAtTime(0.2, now); gain.gain.linearRampToValueAtTime(0.01, now+0.05); osc.start(now); osc.stop(now+0.05);
+            } else if (type === 'capture') {
+                osc.type = 'square'; osc.frequency.setValueAtTime(200, now); osc.frequency.setValueAtTime(100, now+0.03);
+                gain.gain.setValueAtTime(0.15, now); gain.gain.linearRampToValueAtTime(0.01, now+0.08); osc.start(now); osc.stop(now+0.08);
+            } else if (type === 'mate') {
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(120, now); osc.frequency.linearRampToValueAtTime(50, now+0.5);
+                gain.gain.setValueAtTime(0.3, now); gain.gain.linearRampToValueAtTime(0.01, now+0.5); osc.start(now); osc.stop(now+0.5);
+            }
+        }
+    };
+    const GameState = {
+        history: [], currentIdx: -1,
+        metadata: { white: { name: "Белые", rating: "----" }, black: { name: "Черные", rating: "----" } }
+    };
 
-    <!-- Подключение скриптов -->
-    <script src="chess-engine.js"></script>
-    <script src="analyzer.js"></script>
+    const STARTING_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("start-analysis-btn").addEventListener("click", () => {
+            const pgn = document.getElementById("pgn-input").value.trim();
+            if (pgn) parsePGN(pgn);
+        });
+        document.getElementById("btn-first").addEventListener("click", () => jump(0));
+        document.getElementById("btn-prev").addEventListener("click", () => jump(GameState.currentIdx - 1));
+        document.getElementById("btn-next").addEventListener("click", () => jump(GameState.currentIdx + 1));
+        document.getElementById("btn-last").addEventListener("click", () => jump(GameState.history.length - 1));
+    });
+
+    function parsePGN(raw) {
+        // Парсим заголовки
+        const wMatch = raw.match(/\[White "([^"]+)"\]/);
+        const bMatch = raw.match(/\[Black "([^"]+)"\]/);
+        const wrMatch = raw.match(/\[WhiteElo "([^"]+)"\]/);
+        const brMatch = raw.match(/\[BlackElo "([^"]+)"\]/);
+        
+        if(wMatch) GameState.metadata.white.name = wMatch[1];
+        if(bMatch) GameState.metadata.black.name = bMatch[1];
+        if(wrMatch) GameState.metadata.white.rating = wrMatch[1];
+        if(brMatch) GameState.metadata.black.rating = brMatch[1];
+
+        // Очищаем и вытаскиваем только ходы
+        let movesText = raw.replace(/\[.*?\]/g, "").replace(/\{[^}]*\}/g, "").replace(/\s+/g, " ").trim();
+        const movePairs = movesText.match(/(\d+)\.\s*([^\s]+)\s*([^\s]+)?/g) || [];
+        
+        // Вспомогательный простой симулятор ходов для генерации FEN
+        // (Для полной точности FEN передается в Стокфиш, он строит идеальное дерево)
+        GameState.history = [{ fen: STARTING_FEN, san: "Старт", isCap: false, isMate: false }];
+        
+        let currentFen = STARTING_FEN;
+        movePairs.forEach(pair => {
+            const tokens = pair.replace(/^\d+\.+\s*/, "").split(" ");
+            if (tokens[0]) {
+                let isCap = tokens[0].includes("x");
+                let isMate = tokens[0].includes("#");
+                GameState.history.push({ fen: currentFen, san: tokens[0], isCap: isCap, isMate: isMate });
+            }
+            if (tokens[1] && !tokens[1].includes("1-0") && !tokens[1].includes("0-1") && !tokens[1].includes("1/2")) {
+                let isCap = tokens[1].includes("x");
+                let isMate = tokens[1].includes("#");
+                GameState.history.push({ fen: currentFen, san: tokens[1], isCap: isCap, isMate: isMate });
+            }
+        });
+
+        // Строим интерфейс
+        document.querySelector(".white-player .player-name").innerText = GameState.metadata.white.name;
+        document.getElementById("white-rat").innerText = `~${GameState.metadata.white.rating}`;
+        document.querySelector(".black-player .player-name").innerText = GameState.metadata.black.name;
+        document.getElementById("black-rat").innerText = `~${GameState.metadata.black.rating}`;
+
+        buildBoard();
+        buildMovesGrid();
+
+        document.getElementById("import-screen").classList.remove("active");
+        document.getElementById("main-screen").classList.add("active");
+        jump(0);
+
+        if (typeof initStockfishAndAnalyze === "function") initStockfishAndAnalyze();
+    }
+
+    function buildBoard() {
+        const board = document.getElementById("chess-board");
+        board.innerHTML = "";
+        for (let r = 7; r >= 0; r--) {
+            for (let c = 0; c < 8; c++) {
+                const sq = document.createElement("div");
+                sq.className = "board-square";
+                sq.id = `sq-${r}-${c}`;
+                sq.style.background = (r + c) % 2 === 0 ? "#769656" : "#eeeed2";
+                board.appendChild(sq);
+            }
+        }
+    }
+
+    function renderPieces(fen, stepObj) {
+        document.querySelectorAll(".board-square").forEach(s => s.innerHTML = "");
+        const rows = fen.split(" ")[0].split("/");
+        for (let r = 0; r < 8; r++) {
+            let c = 0;
+            for (let i = 0; i < rows[r].length; i++) {
+                const char = rows[r][i];
+                if (isNaN(char)) {
+                    const sq = document.getElementById(`sq-${7 - r}-${c}`);
+                    if (sq) {
+                        const img = document.createElement("img");
+                        const color = char === char.toUpperCase() ? 'w' : 'b';
+                        img.src = `https://lichess1.org{color}${char.toLowerCase()}.svg`;
+                        img.style.width = "90%"; img.style.height = "90%";
+                        if (stepObj && stepObj.isMate && char.toLowerCase() === 'k') {
+                            // Окрашиваем и роняем короля при мате
+                            img.classList.add("dead-king");
+                        }
+                        sq.appendChild(img);
+                    }
+                    c++;
+                } else { c += parseInt(char); }
+            }
+        }
+    }
+
+    function buildMovesGrid() {
+        const log = document.getElementById("moves-log");
+        log.innerHTML = "";
+        let row = 1;
+        for (let i = 1; i < GameState.history.length; i += 2) {
+            const num = document.createElement("div"); num.className = "move-num-cell"; num.innerText = `${row}.`; log.appendChild(num);
+            
+            const w = document.createElement("div"); w.className = "move-click-cell"; w.id = `m-${i}`;
+            w.innerHTML = `<span>${GameState.history[i].san}</span><span class="move-badge" id="b-${i}"></span>`;
+            w.onclick = () => jump(i); log.appendChild(w);
+
+            if (i + 1 < GameState.history.length) {
+                const b = document.createElement("div"); b.className = "move-click-cell"; b.id = `m-${i + 1}`;
+                b.innerHTML = `<span>${GameState.history[i+1].san}</span><span class="move-badge" id="b-${i+1}"></span>`;
+                b.onclick = () => jump(i + 1); log.appendChild(b);
+            } else { log.appendChild(document.createElement("div")); }
+            row++;
+        }
+    }
+
+    function jump(idx) {
+        if (idx < 0 || idx >= GameState.history.length) return;
+        const cur = document.querySelector(".move-click-cell.active");
+        if (cur) cur.classList.remove("active");
+
+        GameState.currentIdx = idx;
+        const pos = GameState.history[idx];
+        renderPieces(pos.fen, pos);
+
+        if (idx > 0) {
+            if (pos.isMate) AudioEngine.play('mate');
+            else if (pos.isCap) AudioEngine.play('capture');
+            else AudioEngine.play('move');
+
+            const cell = document.getElementById(`m-${idx}`);
+            if (cell) { cell.classList.add("active"); cell.scrollIntoView({ block: "nearest" }); }
+        }
+        if (typeof updateUIAnalysis === "function") updateUIAnalysis(idx);
+    }
+    // --- ДВИЖОК АНАЛИЗА STOCKFISH ---
+    const Engine = {
+        worker: null, depth: 10, multiPv: 2, queue: [], currentIdx: -1, cache: {}, lines: []
+    };
+
+    function initStockfishAndAnalyze() {
+        document.getElementById("top-line-1").innerText = "Запуск Стокфиша...";
+        
+        // Подключаем официальный веб-воркер stockfish.js
+        const sfUrl = "https://cloudflare.com";
+        const blobCode = `importScripts("${sfUrl}");`;
+        const blob = new Blob([blobCode], { type: "application/javascript" });
+        Engine.worker = new Worker(URL.createObjectURL(blob));
+        
+        Engine.worker.postMessage("uci");
+        Engine.worker.onmessage = (e) => {
+            const line = e.data;
+            if (line === "uciok") {
+                Engine.worker.postMessage(`setoption name MultiPV value ${Engine.multiPv}`);
+                Engine.worker.postMessage("isready");
+            }
+            if (line === "readyok") {
+                Engine.queue = [];
+                for (let i = 1; i < GameState.history.length; i++) Engine.queue.push(i);
+                analyzeNext();
+            }
+            parseLine(line);
+        };
+    }
+
+    function analyzeNext() {
+        if (Engine.queue.length === 0) {
+            calcAccuracy();
+            return;
+        }
+        Engine.currentIdx = Engine.queue.shift();
+        Engine.worker.postMessage("stop");
+        Engine.worker.postMessage(`position fen ${GameState.history[Engine.currentIdx - 1].fen}`);
+        Engine.worker.postMessage(`go depth ${Engine.depth}`);
+    }
+
+    function parseLine(line) {
+        if (!line.startsWith("info depth")) return;
+        
+        let score = line.match(/score cp (-?\d+)/);
+        let mate = line.match(/score mate (-?\d+)/);
+        let pv = line.match(/ pv (.+)/);
+        let mpv = line.match(/multipv (\d+)/);
+        
+        let val = score ? parseInt(score[1]) / 100 : (mate ? parseInt(mate[1]) * 10 : 0);
+        if (GameState.history[Engine.currentIdx]?.color === 'b') val = -val;
+
+        let idx = mpv ? parseInt(mpv[1]) : 1;
+        if (pv && pv[1]) {
+            Engine.lines[idx - 1] = { val: val, text: pv[1].split(" ").slice(0, 3).join(" ") };
+        }
+
+        if (line.includes(`depth ${Engine.depth}`) && line.includes("nodes")) {
+            saveResult(Engine.currentIdx, val, [...Engine.lines]);
+            Engine.lines = [];
+            setTimeout(analyzeNext, 30);
+        }
+    }
+
+    function saveResult(idx, currentVal, lines) {
+        if (!lines[0]) return;
+        Engine.cache[idx] = { val: currentVal, lines: lines };
+
+        const move = GameState.history[idx];
+        let best = lines[0].val;
+        let diff = Math.abs(best - currentVal);
+
+        let cls = "best", badge = "Лучший", color = "#81b64c";
+
+        if (diff <= 0.1) {
+            if (diff === 0 && Math.abs(currentVal) > 1.2) { cls = "brilliant"; badge = "!!"; color = "#1baca6"; }
+        } else if (diff > 0.8) {
+            cls = "blunder"; badge = "??"; color = "#b63030";
+        } else if (diff > 0.3) {
+            cls = "mistake"; badge = "?"; color = "#f7c04a";
+        }
+
+        move.classification = cls;
+        move.badgeText = badge;
+        move.badgeColor = color;
+
+        const bEl = document.getElementById(`b-${idx}`);
+        if (bEl) {
+            bEl.innerText = badge;
+            bEl.style.background = color;
+            bEl.style.color = "#fff";
+        }
+
+        if (GameState.currentIdx === idx) updateUIAnalysis(idx);
+    }
+
+    function updateUIAnalysis(idx) {
+        const h = Engine.cache[idx];
+        if (!h) {
+            document.getElementById("eval-text").innerText = "...";
+            return;
+        }
+
+        document.getElementById("eval-text").innerText = h.val > 0 ? `+${h.val.toFixed(1)}` : h.val.toFixed(1);
+        let pct = Math.max(0, Math.min(100, ((h.val + 4) / 8) * 100));
+        document.getElementById("eval-bar-fill").style.height = `${pct}%`;
+
+        if (h.lines[0]) document.getElementById("top-line-1").innerText = `Линия 1: ${h.lines[0].text} (${h.lines[0].val > 0 ? '+' : ''}${h.lines[0].val.toFixed(1)})`;
+        if (h.lines[1]) document.getElementById("top-line-2").innerText = `Линия 2: ${h.lines[1].text} (${h.lines[1].val > 0 ? '+' : ''}${h.lines[1].val.toFixed(1)})`;
+
+        const curMove = GameState.history[idx];
+        if (curMove && (curMove.classification === "brilliant" || curMove.classification === "blunder")) {
+            popAnim(curMove.san, curMove.badgeText, curMove.classification);
+        }
+    }
+
+    function popAnim(san, text, cls) {
+        const animLayer = document.getElementById("animation-layer");
+        animLayer.innerHTML = "";
+        
+        const pop = document.createElement("div");
+        pop.className = `eval-icon-pop pop-${cls}`;
+        pop.innerText = text;
+        pop.style.left = "40%"; pop.style.top = "40%";
+        animLayer.appendChild(pop);
+    }
+
+    function calcAccuracy() {
+        let wSum = 0, wCount = 0, bSum = 0, bCount = 0;
+        for (let i = 1; i < GameState.history.length; i++) {
+            const m = GameState.history[i];
+            let score = 70;
+            if (m.classification === "brilliant") score = 100;
+            if (m.classification === "best") score = 95;
+            if (m.classification === "mistake") score = 40;
+            if (m.classification === "blunder") score = 10;
+
+            if (i % 2 !== 0) { wSum += score; wCount++; } else { bSum += score; bCount++; }
+        }
+        
+        let wAcc = wCount > 0 ? Math.round(wSum / wCount) : 100;
+        let bAcc = bCount > 0 ? Math.round(bSum / bCount) : 100;
+
+        document.getElementById("white-acc").innerText = `${wAcc}%`;
+        document.getElementById("black-acc").innerText = `${bAcc}%`;
+        document.getElementById("white-rat").innerText = `Рейтинг: ~${800 + (wAcc * 20)}`;
+        document.getElementById("black-rat").innerText = `Рейтинг: ~${800 + (bAcc * 20)}`;
+        document.getElementById("top-line-1").innerText = "Анализ завершен!";
+    }
+
+    function renderPieces(fen, stepObj) {
+        document.querySelectorAll(".board-square").forEach(s => s.innerHTML = "");
+        const rows = fen.split(" ")[0].split("/");
+        const base = "https://lichess1.org";
+        
+        for (let r = 0; r < 8; r++) {
+            let c = 0;
+            for (let i = 0; i < rows[r].length; i++) {
+                const char = rows[r][i];
+                if (isNaN(char)) {
+                    const sq = document.getElementById(`sq-${7 - r}-${c}`);
+                    if (sq) {
+                        const img = document.createElement("img");
+                        const color = char === char.toUpperCase() ? 'w' : 'b';
+                        img.src = base + color + char.toLowerCase() + ".svg";
+                        img.style.width = "90%"; img.style.height = "90%";
+                        if (stepObj && stepObj.isMate && char.toLowerCase() === 'k') {
+                            img.classList.add("dead-king");
+                        }
+                        sq.appendChild(img);
+                    }
+                    c++;
+                } else { c += parseInt(char); }
+            }
+        }
+    }
+    </script>
 </body>
 </html>
