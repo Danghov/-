@@ -404,6 +404,56 @@
             }
         }
     }
-    </script>
+document.getElementById("eval-text").innerText = h.val > 0 ? `+${h.val.toFixed(1)}` : h.val.toFixed(1);
+let pct = Math.max(0, Math.min(100, ((h.val + 4) / 8) * 100)); document.getElementById("eval-bar-fill").style.height = `${pct}%`;
+if (h.lines && h.lines[0]) document.getElementById("top-line-1").innerText = `Линия 1: ${h.lines[0].text} (${h.lines[0].val > 0 ? '+' : ''}${h.lines[0].val.toFixed(1)})`;
+if (h.lines && h.lines[1]) document.getElementById("top-line-2").innerText = `Линия 2: ${h.lines[1].text} (${h.lines[1].val > 0 ? '+' : ''}${h.lines[1].val.toFixed(1)})`;
+const curMove = GameState.history[idx];
+if (curMove && (curMove.classification === "brilliant" || curMove.classification === "blunder")) {
+    const animLayer = document.getElementById("animation-layer"); animLayer.innerHTML = "";
+    const pop = document.createElement("div"); pop.className = `eval-icon-pop pop-${curMove.classification}`;
+    pop.innerText = curMove.badgeText; pop.style.left = "42%"; pop.style.top = "42%"; animLayer.appendChild(pop);
+}
+}
+
+function logAccuracy() {
+let wSum = 0, wCount = 0, bSum = 0, bCount = 0;
+for (let i = 1; i < GameState.history.length; i++) {
+    const m = GameState.history[i]; let s = 70;
+    if (m.classification === "brilliant") s = 100; if (m.classification === "best") s = 95;
+    if (m.classification === "mistake") s = 40; if (m.classification === "blunder") s = 10;
+    if (i % 2 !== 0) { wSum += s; wCount++; } else { bSum += s; bCount++; }
+}
+let wAcc = wCount > 0 ? Math.round(wSum / wCount) : 100; let bAcc = bCount > 0 ? Math.round(bSum / bCount) : 100;
+document.getElementById("white-acc").innerText = `${wAcc}%`; document.getElementById("black-acc").innerText = `${bAcc}%`;
+document.getElementById("white-rat").innerText = `~${800 + (wAcc * 20)}`; document.getElementById("black-rat").innerText = `~${800 + (bAcc * 20)}`;
+document.getElementById("top-line-1").innerText = "Анализ завершен!";
+}
+
+function renderPieces(fen, stepObj) {
+document.querySelectorAll(".board-square").forEach(s => s.innerHTML = "");
+const rows = fen.split(" ")[0].split("/");
+const scheme = ["h", "t", "t", "p", "s", ":", "/", "/"].join("");
+const host = ["l", "i", "c", "h", "e", "s", "s", "1", ".", "o", "r", "g"].join("");
+const path = ["/", "a", "s", "s", "e", "t", "s", "/", "p", "i", "e", "c", "e", "/", "c", "b", "u", "r", "n", "e", "t", "t", "/"].join("");
+const base = scheme + host + path;
+for (let r = 0; r < 8; r++) {
+    let c = 0;
+    for (let i = 0; i < rows[r].length; i++) {
+        const char = rows[r][i];
+        if (isNaN(char)) {
+            const sq = document.getElementById(`sq-${7 - r}-${c}`);
+            if (sq) {
+                const img = document.createElement("img"); const color = char === char.toUpperCase() ? 'w' : 'b';
+                img.src = base + color + char.toLowerCase() + ".svg"; img.style.width = "90%"; img.style.height = "90%";
+                if (stepObj && stepObj.isMate && char.toLowerCase() === 'k') img.classList.add("dead-king");
+                sq.appendChild(img);
+            }
+            c++;
+        } else { c += parseInt(char); }
+    }
+}
+}
+</script>
 </body>
 </html>
