@@ -144,3 +144,165 @@ function updateBoardPosition(fen) {
         }
     }
 }
+// Основная функция загрузки и разбора PGN
+function parseAndLoadPGN(rawPgn) {
+    // 1. Извлекаем имена, рейтинги и звания игроков
+    parseMetadata(rawPgn);
+    
+    // 2. Очищаем PGN от часов и таймштампов, чтобы chess.js не выдал ошибку
+    const cleanPgnText = cleanPGN(rawPgn);
+    
+    // 3. Инициализируем шахматную библиотеку
+    const chess = new Chess();
+    
+    // Пытаемся загрузить PGN. Если падает, то пробуем вытащить только строку ходов
+    if (!chess.load_pgn(cleanPgnText)) {
+        // Убираем теги в квадратных скобках, оставляя только ходы
+        const movesOnly = cleanPgnText.replace(/\[.*?\]/g, "").trim();
+        if (!chess.load_pgn(movesOnly)) {
+            alert("Ошибка чтения PGN. Проверьте правильность формата партии.");
+            return;
+        }
+    }
+
+    // 4. Генерируем массив истории партии для нашего плеера
+    const movesHistory = chess.history({ verbose: true });
+    const tempChess = new Chess(); // Вспомогательный объект для сбора FEN-ов
+    
+    GameState.history = [{
+        fen: STARTING_FEN,
+        moveSan: "Старт",
+        color: "",
+        from: "",
+        to: "",
+        classification: "book" // Стартовая позиция по умолчанию — теория
+    }];
+
+    movesHistory.forEach((move) => {
+        tempChess.move(move.san);
+        GameState.history.push({
+            fen: tempChess.fen(),
+            moveSan: move.san,
+            color: move.color,
+            from: move.from,
+            to: move.to,
+            classification: "" // Будет заполнено движком Stockfish в следующем блоке
+        });
+    });
+
+    // 5. Обновляем интерфейс плашек игроков и званий
+    updateUIPlayerCards();
+
+    // 6. Отрисовываем графическую доску и выводим список ходов на экран
+    drawChessBoard();
+    renderMovesListTable();
+
+    // Переключаем экраны (скрываем импорт, показываем анализатор)
+    document.getElementById("import-screen").classList.remove("active");
+    document.getElementById("main-screen").classList.add("active");
+
+    // Включаем отображение стартовой позиции
+    jumpToMove(0);
+
+    // 7. Запускаем Стокфиш для фонового анализа всей партии (Логика в блоках 5 и 6)
+    if (typeof startEngineAnalysis === "function") {
+        startEngineAnalysis();
+    }
+}
+
+// Обновление карточек игроков (Имена, Рейтинги, Красивые плашки GM/CM)
+function updateUIPlayerCards() {
+    const w = GameState.metadata.white;
+    const b = GameState.metadata.black;
+
+    // Белые
+    const whiteNameEl = document.querySelector(".white-player .player-name");
+    const whiteTitleHtml = w.title ? `<span class="title-badge">${w.title}</span>` : "";
+    whiteNameEl.innerHTML = `${whiteTitleHtml}${w.name}`;
+    document.getElementById("white-rat").innerText = `Рейтинг: ${w.rating}`;
+
+    // Черные
+    const blackNameEl = document.querySelector(".black-player .player-name");
+    const blackTitleHtml = b.title ? `<span class="title-badge">${b.title}</span>` : "";
+    blackNameEl.innerHTML = `${blackTitleHtml}${b.name}`;
+    document.getElementById("black-rat").innerText = `Рейтинг: ${b.rating}`;
+}
+
+// Генерация таблицы ходов под доской
+function renderMovesListTable() {
+    const logContainer = document.getElementById("moves-log");
+    logContainer.innerHTML = "";
+
+    let rowNum = 1;
+    for (let i = 1; i < GameState.history.length; i += 2) {
+        // Номер хода
+        const numCell = document.createElement("div");
+        numCell.className = "move-num-cell";
+        numCell.innerText = `${rowNum}.`;
+        logContainer.appendChild(numCell);
+
+        // Ход белых
+        const whiteMove = GameState.history[i];
+        const wCell = document.createElement("div");
+        wCell.className = "move-click-cell";
+        wCell.id = `move-idx-${i}`;
+        wCell.innerHTML = `<span>${whiteMove.moveSan}</span><span class="move-badge" id="badge-${i}"></span>`;
+        wCell.addEventListener("click", () => jumpToMove(i));
+        logContainer.appendChild(wCell);
+
+        // Ход черных (если он есть в истории)
+        if (i + 1 < GameState.history.length) {
+            const blackMove = GameState.history[i + 1];
+            const bCell = document.createElement("div");
+            bCell.className = "move-click-cell";
+            bCell.id = `move-idx-${i + 1}`;
+            bCell.innerHTML = `<span>${blackMove.moveSan}</span><span class="move-badge" id="badge-${i + 1}"></span>`;
+            bCell.addEventListener("click", () => jumpToMove(i + 1));
+            logContainer.appendChild(bCell);
+        } else {
+            // Пустая заглушка для сетки, если партия завершилась на ходе белых
+            const emptyCell = document.createElement("div");
+            logContainer.appendChild(emptyCell);
+        }
+        rowNum++;
+    }
+}
+
+// Шахматный плеер: переход на любой ход партии
+function jumpToMove(idx) {
+    if (idx < 0 || idx >= GameState.history.length) return;
+    
+    // Снимаем класс подсветки с прошлого активного хода
+    const currentActive = document.querySelector(".move-click-cell.active");
+    if (currentActive) currentActive.classList.remove("active");
+
+    GameState.currentIdx = idx;
+    const currentPos = GameState.history[idx];
+
+    // Обновляем фигуры на доске
+    updateBoardPosition(currentPos.fen);
+
+    // Подсвечиваем текущий ход в таблице логов
+    if (idx > 0) {
+        const moveCell = document.getElementById(`move-idx-${idx}`);
+        if (moveCell) {
+            moveCell.classList.add("active");
+            moveCell.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+    }
+
+    // Вызываем обновление полосы оценки и показ анимаций (!!) для этого конкретного хода
+    if (typeof updateAnalysisUIForCurrentMove === "function") {
+        updateAnalysisUIForCurrentMove(idx);
+    }
+}
+
+// Вспомогательный метод фиксации правильной ссылки для SVG картинок
+function getPieceSvgUrl(pieceChar) {
+    const isWhite = pieceChar === pieceChar.toUpperCase();
+    const colorCode = isWhite ? 'w' : 'b';
+    const pieceCode = pieceChar.toLowerCase();
+    
+    // Прямой неизменяемый путь к чистым SVG-фигурам из репозитория lichess cdn
+    return `https://lichess1.org{colorCode}${pieceCode}.svg`;
+}
