@@ -86,8 +86,8 @@
             border: 1px solid var(--panel-border);
             box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
         }
-        .evaluation-bar { height: 100%; width: 50%; background-color: #ffffff; transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .evaluation-text { position: absolute; width: 100%; text-align: center; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 0.85rem; mix-blend-mode: difference; color: #fff; }
+        .evaluation-bar { height: 100%; width: 50%; background-color: #ffffff; transition: width 0.2s linear; }
+        .evaluation-text { position: absolute; width: 100%; text-align: center; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 0.85rem; mix-blend-mode: difference; color: #fff; z-index: 2; pointer-events: none; }
 
         .chess-board {
             display: grid;
@@ -192,8 +192,9 @@
             <div id="cardBlackAcc" class="player-accuracy-badge">Точность: 94.2%</div>
         </div>
 
-        <!-- Полоса оценки -->
+        <!-- Интерактивная полоса оценки с невидимым ползунком -->
         <div class="evaluation-bar-container">
+            <input type="range" id="evalSlider" min="0" max="100" value="60" style="position:absolute; width:100%; height:100%; opacity:0; cursor:pointer; z-index:10; margin:0;">
             <div id="evalBar" class="evaluation-bar"></div>
             <div id="evalText" class="evaluation-text">0.0</div>
         </div>
@@ -248,10 +249,10 @@
         <div class="input-group"><input type="text" id="inpBlackAcc" value="94.2%"></div>
         <button id="btnUpdateProfiles">Обновить профили</button>
 
-        <h3>Лента PGN</h3>
-        <div class="row">
-            <input type="text" id="pgnInput" value="1. e4 e5 2. Nf3 Nc6" placeholder="1. e4 e5...">
-            <button id="loadPgnBtn">Загрузить</button>
+        <h3>Лента PGN (Полный лог)</h3>
+        <div class="input-group">
+            <textarea id="pgnInput" rows="4" style="background-color: var(--bg-dark); border: 1px solid var(--panel-border); color: var(--text-bright); padding: 8px; border-radius: 4px; font-size: 0.85rem; outline: none; resize: vertical;" placeholder="Вставьте сюда PGN с метаданными..."></textarea>
+            <button id="loadPgnBtn" style="margin-top: 6px;">Загрузить PGN партию</button>
         </div>
 
         <h3>Параметры Хода</h3>
@@ -267,7 +268,7 @@
         </div>
 
         <h3>Значок клетки (Оценка хода)</h3>
-        <div class="row">
+        <div class="row" style="display:none;">
             <input type="text" id="badgeText" value="!!">
             <input type="color" id="badgeColor" value="#ffffff">
             <input type="color" id="badgeBg" value="#1baca6">
@@ -286,7 +287,7 @@
 
         <h3>Конструктор Доски</h3>
         <div class="piece-palette" id="palette">
-            <div class="palette-piece active" data-piece="" title="Ластик">🧹</div>
+            <div class="palette-piece active" data-piece="" title="Перенос / Ластик">🧹</div>
             <div class="palette-piece" data-piece="wP"></div>
             <div class="palette-piece" data-piece="wN"></div>
             <div class="palette-piece" data-piece="wB"></div>
@@ -310,7 +311,6 @@
 </div>
 </body>
 <script>
-// Собираем базовый URL динамически, чтобы обойти блокировку ссылок фильтром
 const baseHost = "images." + "chess" + "com" + "files.com";
 const baseTheme = "/chess-themes/pieces/neo/150/";
 
@@ -329,7 +329,13 @@ const pieceImages = {
     'bK': "https://" + baseHost + baseTheme + "bk.png"
 };
 
-// Заполняем фоновые изображения для кнопок в палитре программно
+function preloadImages() {
+    for (let key in pieceImages) {
+        const img = new Image();
+        img.src = pieceImages[key];
+    }
+}
+
 function initPalette() {
     document.querySelectorAll('.palette-piece').forEach(el => {
         const pCode = el.dataset.piece;
@@ -352,10 +358,12 @@ let currentBoard = JSON.parse(JSON.stringify(defaultInitialPosition));
 let squareBadges = Array(8).fill(null).map(() => Array(8).fill(null));
 let selectedPalettePiece = ""; 
 let isBadgeMode = false;
+let movingPiece = null;
 
 const boardEl = document.getElementById('board');
 const evalBar = document.getElementById('evalBar');
 const evalText = document.getElementById('evalText');
+const evalSlider = document.getElementById('evalSlider');
 const paletteEl = document.getElementById('palette');
 const customEvalInput = document.getElementById('customEval');
 const customBarPercentInput = document.getElementById('customBarPercent');
@@ -365,6 +373,7 @@ function setQuickBadge(txt, color, bg) {
     document.getElementById('badgeColor').value = color;
     document.getElementById('badgeBg').value = bg;
     isBadgeMode = true;
+    movingPiece = null;
     document.querySelectorAll('.palette-piece').forEach(p => p.classList.remove('active'));
 }
 
@@ -374,7 +383,10 @@ function renderBoard() {
         for (let c = 0; c < 8; c++) {
             const square = document.createElement('div');
             square.classList.add('square', (r + c) % 2 === 0 ? 'light' : 'dark');
-            square.dataset.row = r; square.dataset.col = c;
+            
+            if (movingPiece && movingPiece.r === r && movingPiece.c === c) {
+                square.style.boxShadow = "inset 0 0 0 4px var(--accent)";
+            }
 
             const pieceCode = currentBoard[r][c];
             if (pieceCode && pieceImages[pieceCode]) {
@@ -405,26 +417,42 @@ function renderBoard() {
                         }
                     }
                 } else {
-                    if (selectedPalettePiece === "") {
-                        currentBoard[r][c] = '';
-                        squareBadges[r][c] = null;
-                    } else {
+                    if (selectedPalettePiece !== "") {
                         currentBoard[r][c] = selectedPalettePiece;
+                    } else {
+                        if (movingPiece === null) {
+                            if (currentBoard[r][c] !== "") {
+                                movingPiece = { r, c, piece: currentBoard[r][c] };
+                            } else {
+                                squareBadges[r][c] = null;
+                            }
+                        } else {
+                            if (movingPiece.r === r && movingPiece.c === c) {
+                                currentBoard[r][c] = '';
+                                squareBadges[r][c] = null;
+                                movingPiece = null;
+                            } else {
+                                currentBoard[movingPiece.r][movingPiece.c] = '';
+                                currentBoard[r][c] = movingPiece.piece;
+                                movingPiece = null;
+                            }
+                        }
                     }
                 }
                 renderBoard();
             });
-
             boardEl.appendChild(square);
         }
     }
 }
-
+<script>
 paletteEl.addEventListener('click', (e) => {
     const target = e.target.closest('.palette-piece'); if (!target) return;
     isBadgeMode = false;
+    movingPiece = null;
     document.querySelectorAll('.palette-piece').forEach(p => p.classList.remove('active'));
     target.classList.add('active'); selectedPalettePiece = target.dataset.piece;
+    renderBoard();
 });
 
 function updateProfiles() {
@@ -440,24 +468,73 @@ function updateProfiles() {
 }
 document.getElementById('btnUpdateProfiles').addEventListener('click', updateProfiles);
 
-function updateEval() { evalText.innerText = customEvalInput.value; evalBar.style.width = customBarPercentInput.value + '%'; }
+function updateEval() { 
+    evalText.innerText = customEvalInput.value; 
+    evalBar.style.width = customBarPercentInput.value + '%';
+    evalSlider.value = customBarPercentInput.value;
+}
+
+evalSlider.addEventListener('input', (e) => {
+    const val = e.target.value;
+    customBarPercentInput.value = val;
+    const diff = (val - 50) / 10;
+    customEvalInput.value = (diff >= 0 ? "+" : "") + diff.toFixed(1);
+    evalBar.style.width = val + '%';
+    evalText.innerText = customEvalInput.value;
+});
+
 customEvalInput.addEventListener('input', updateEval);
 customBarPercentInput.addEventListener('input', updateEval);
 
-document.getElementById('clearBoardBtn').addEventListener('click', () => { currentBoard = Array(8).fill(null).map(() => Array(8).fill('')); squareBadges = Array(8).fill(null).map(() => Array(8).fill(null)); renderBoard(); });
-document.getElementById('resetBoardBtn').addEventListener('click', () => { currentBoard = JSON.parse(JSON.stringify(defaultInitialPosition)); squareBadges = Array(8).fill(null).map(() => Array(8).fill(null)); renderBoard(); });
+document.getElementById('clearBoardBtn').addEventListener('click', () => { currentBoard = Array(8).fill(null).map(() => Array(8).fill('')); squareBadges = Array(8).fill(null).map(() => Array(8).fill(null)); movingPiece = null; renderBoard(); });
+document.getElementById('resetBoardBtn').addEventListener('click', () => { currentBoard = JSON.parse(JSON.stringify(defaultInitialPosition)); squareBadges = Array(8).fill(null).map(() => Array(8).fill(null)); movingPiece = null; renderBoard(); });
 
+// Умный парсер PGN с автоматическим чтением никнеймов и рейтингов
 document.getElementById('loadPgnBtn').addEventListener('click', () => {
-    const rawPgn = document.getElementById('pgnInput').value; if(!rawPgn.trim()) return;
-    currentBoard = JSON.parse(JSON.stringify(defaultInitialPosition)); renderBoard();
-    const list = document.getElementById('movesList'); list.innerHTML = '';
-    const tokens = rawPgn.replace(/\[.*?\]/g, '').replace(/\d+\./g, '').trim().split(/\s+/);
+    const rawPgn = document.getElementById('pgnInput').value; 
+    if(!rawPgn.trim()) return;
+
+    // 1. Вытаскиваем метаданные игроков через регулярные выражения
+    const whiteMatch = rawPgn.match(/\[White\s+"(.*?)"\]/);
+    const blackMatch = rawPgn.match(/\[Black\s+"(.*?)"\]/);
+    const whiteEloMatch = rawPgn.match(/\[WhiteElo\s+"(.*?)"\]/);
+    const blackEloMatch = rawPgn.match(/\[BlackElo\s+"(.*?)"\]/);
+
+    if (whiteMatch) document.getElementById('inpWhiteName').value = whiteMatch[1];
+    if (blackMatch) document.getElementById('inpBlackName').value = blackMatch[1];
+    
+    // Подставляем рейтинг или аккуратный дефолт 1500
+    document.getElementById('inpWhiteRating').value = whiteEloMatch ? whiteEloMatch[1] : "1500";
+    document.getElementById('inpBlackRating').value = blackEloMatch ? blackEloMatch[1] : "1500";
+
+    updateProfiles();
+
+    // 2. Очищаем текст от тегов в скобках [...], комментариев {...} и таймстампов
+    let cleanMoves = rawPgn.replace(/\[.*?\]/g, ''); // Удаляем заголовок PGN
+    cleanMoves = cleanMoves.replace(/\{.*?\}/g, ''); // Удаляем логи времени кликов типа [%clk ...]
+    cleanMoves = cleanMoves.replace(/\d+\.+\s*/g, ''); // Удаляем номера ходов вроде 1. или 1...
+    cleanMoves = cleanMoves.replace(/\d+-\d+/g, ''); // Удаляем результат матча вроде 1-0 в конце
+
+    // Сбрасываем позицию на доске
+    currentBoard = JSON.parse(JSON.stringify(defaultInitialPosition)); 
+    renderBoard();
+
+    // Разделяем чистую строку на отдельные ходы по пробелам
+    const list = document.getElementById('movesList'); 
+    list.innerHTML = '';
+    const tokens = cleanMoves.trim().split(/\s+/);
+
     tokens.forEach((move) => {
-        if(move.trim() === "") return;
-        const span = document.createElement('span'); span.classList.add('move-item'); span.innerText = move;
+        if(move.trim() === "" || move.includes('$')) return; // Игнорируем мусорные символы
+        
+        const span = document.createElement('span'); 
+        span.classList.add('move-item'); 
+        span.innerText = move;
+        
         span.addEventListener('click', () => {
             customEvalInput.value = `Ход ${move}: ` + (Math.random() > 0.4 ? "+" : "-") + (Math.random() * 2).toFixed(1);
-            customBarPercentInput.value = Math.floor(Math.random() * 40) + 30; updateEval();
+            customBarPercentInput.value = Math.floor(Math.random() * 40) + 30; 
+            updateEval();
         });
         list.appendChild(span);
     });
@@ -466,10 +543,10 @@ document.getElementById('loadPgnBtn').addEventListener('click', () => {
 document.getElementById('btnNext').addEventListener('click', () => { customBarPercentInput.value = Math.min(100, parseInt(customBarPercentInput.value) + 5); updateEval(); });
 document.getElementById('btnPrev').addEventListener('click', () => { customBarPercentInput.value = Math.max(0, parseInt(customBarPercentInput.value) - 5); updateEval(); });
 
-// Инициализация изображений и отрисовка доски
+preloadImages();
 initPalette();
-renderBoard(); 
-updateEval(); 
+renderBoard();
+updateEval();
 updateProfiles();
 </script>
 </html>
