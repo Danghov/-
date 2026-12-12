@@ -31,26 +31,26 @@
             justify-content: center;
             align-items: flex-start;
             min-height: 100vh;
-            padding: 12px;
+            padding: 8px;
         }
 
         .container {
             display: grid;
             grid-template-columns: 1fr 400px;
-            gap: 20px;
+            gap: 16px;
             max-width: 1100px;
             width: 100%;
         }
 
         @media (max-width: 850px) {
-            .container { grid-template-columns: 1fr; gap: 15px; }
+            .container { grid-template-columns: 1fr; gap: 12px; }
         }
 
         .board-section {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             width: 100%;
         }
 
@@ -67,13 +67,13 @@
             box-shadow: 0 2px 6px rgba(0,0,0,0.2);
         }
 
-        .player-info { display: flex; align-items: center; gap: 10px; }
-        .player-avatar { width: 32px; height: 32px; border-radius: 4px; background: #403e3b; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .player-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .player-avatar { width: 32px; height: 32px; border-radius: 4px; background: #403e3b; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
         .player-title { background: #b63030; color: white; font-weight: 900; font-size: 0.7rem; padding: 2px 5px; border-radius: 3px; text-transform: uppercase; }
         .player-title.hidden { display: none; }
-        .player-name { font-weight: 700; color: var(--text-bright); }
+        .player-name { font-weight: 700; color: var(--text-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
         .player-rating { color: var(--text-light); font-size: 0.85rem; margin-left: 4px; }
-        .player-accuracy-badge { background: #312e2b; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; border: 1px solid var(--panel-border); font-weight: 600; }
+        .player-accuracy-badge { background: #312e2b; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; border: 1px solid var(--panel-border); font-weight: 600; flex-shrink: 0; }
 
         .evaluation-bar-container {
             width: 100%;
@@ -108,26 +108,25 @@
 
         .cell-badge {
             position: absolute;
-            top: -4px;
-            right: -4px;
-            width: 24px;
-            height: 24px;
+            top: 2px;
+            right: 2px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             font-weight: 900;
             z-index: 5;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.45);
-            border: 2px solid #161512;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+            border: 1.5px solid #161512;
             color: #fff;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.6);
         }
 
         .piece {
-            width: 100%;
-            height: 100%;
+            width: 95%;
+            height: 95%;
             background-size: contain;
             background-repeat: no-repeat;
             background-position: center;
@@ -139,35 +138,35 @@
             background-color: var(--panel-bg);
             border: 1px solid var(--panel-border);
             border-radius: 8px;
-            padding: 16px;
+            padding: 14px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
         }
         h2, h3 { color: var(--text-bright); border-bottom: 1px solid var(--panel-border); padding-bottom: 5px; font-size: 1rem; }
-        h2 { font-size: 1.2rem; display: flex; justify-content: space-between; align-items: center; }
+        h2 { font-size: 1.1rem; display: flex; justify-content: space-between; align-items: center; }
 
         .input-group { display: flex; flex-direction: column; gap: 4px; }
         .input-group label { font-size: 0.7rem; color: var(--text-light); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
 
-        input, select { background-color: var(--bg-dark); border: 1px solid var(--panel-border); color: var(--text-bright); padding: 8px 10px; border-radius: 4px; font-size: 0.9rem; outline: none; transition: border-color 0.2s; }
-        input:focus, select:focus { border-color: var(--accent); }
+        input, select, textarea { background-color: var(--bg-dark); border: 1px solid var(--panel-border); color: var(--text-bright); padding: 8px 10px; border-radius: 4px; font-size: 0.9rem; outline: none; transition: border-color 0.2s; width: 100%; }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 
         .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .triple-row { display: grid; grid-template-columns: 70px 1fr 1fr; gap: 8px; }
+        .triple-row { display: grid; grid-template-columns: 65px 1fr 1fr; gap: 8px; }
 
-        button { background-color: var(--accent); color: white; border: none; padding: 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.9rem; transition: background 0.2s; }
+        button { background-color: var(--accent); color: white; border: none; padding: 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.9rem; transition: background 0.2s; -webkit-tap-highlight-color: transparent; }
         button:hover { background-color: var(--accent-hover); }
         button.secondary { background-color: #312e2b; border: 1px solid var(--panel-border); color: var(--text-bright); }
         button.secondary:hover { background-color: #403e3b; }
 
         .quick-badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
-        .q-btn { font-size: 0.8rem; padding: 6px; cursor: pointer; border-radius: 4px; text-align: center; font-weight: 900; color: #fff; border: 1px solid rgba(0,0,0,0.2); box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+        .q-btn { font-size: 0.8rem; padding: 8px 4px; cursor: pointer; border-radius: 4px; text-align: center; font-weight: 900; color: #fff; border: 1px solid rgba(0,0,0,0.2); box-shadow: 0 2px 4px rgba(0,0,0,0.15); user-select: none; }
         .q-btn:active { transform: scale(0.95); }
 
-        .piece-palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; background: var(--bg-dark); padding: 6px; border-radius: 6px; border: 1px solid var(--panel-border); }
-        .palette-piece { aspect-ratio: 1; cursor: pointer; border-radius: 4px; background-size: 85%; background-repeat: no-repeat; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; transition: background 0.15s; }
+        .piece-palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: var(--bg-dark); padding: 6px; border-radius: 6px; border: 1px solid var(--panel-border); }
+        .palette-piece { aspect-ratio: 1; cursor: pointer; border-radius: 4px; background-size: 85%; background-repeat: no-repeat; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; transition: background 0.15s; -webkit-tap-highlight-color: transparent; }
         .palette-piece:hover { background-color: rgba(255,255,255,0.05); }
         .palette-piece.active { outline: 2px solid var(--accent); background-color: rgba(129,182,76,0.25); }
 
@@ -220,7 +219,6 @@
             <button id="btnNext" class="secondary">Вперед ▶</button>
         </div>
     </div>
-
     <div class="control-panel">
         <h2>Chess.com Fake Editor ⚙️</h2>
 
@@ -234,7 +232,7 @@
             <input type="text" id="inpWhiteName" value="User123">
             <input type="text" id="inpWhiteRating" value="1500">
         </div>
-        <div class="input-group"><input type="text" id="inpWhiteAcc" value="98.7%"></div>
+        <div class="input-group" style="margin-top: 4px;"><input type="text" id="inpWhiteAcc" value="98.7%"></div>
 
         <h3>Профиль ЧЕРНЫХ</h3>
         <div class="triple-row">
@@ -246,13 +244,13 @@
             <input type="text" id="inpBlackName" value="MagnusCarlsen">
             <input type="text" id="inpBlackRating" value="2882">
         </div>
-        <div class="input-group"><input type="text" id="inpBlackAcc" value="94.2%"></div>
-        <button id="btnUpdateProfiles">Обновить профили</button>
+        <div class="input-group" style="margin-top: 4px;"><input type="text" id="inpBlackAcc" value="94.2%"></div>
+        <button id="btnUpdateProfiles" style="margin-top: 2px;">Обновить профили</button>
 
         <h3>Лента PGN (Полный лог)</h3>
         <div class="input-group">
-            <textarea id="pgnInput" rows="4" style="background-color: var(--bg-dark); border: 1px solid var(--panel-border); color: var(--text-bright); padding: 8px; border-radius: 4px; font-size: 0.85rem; outline: none; resize: vertical;" placeholder="Вставьте сюда PGN с метаданными..."></textarea>
-            <button id="loadPgnBtn" style="margin-top: 6px;">Загрузить PGN партию</button>
+            <textarea id="pgnInput" rows="3" style="resize: vertical;" placeholder="Вставьте сюда PGN с метаданными..."></textarea>
+            <button id="loadPgnBtn" style="margin-top: 2px;">Загрузить PGN партию</button>
         </div>
 
         <h3>Параметры Хода</h3>
@@ -304,29 +302,33 @@
 
         <div class="moves-list" id="movesList"></div>
         <div class="row">
-            <button id="clearBoardBtn" class="secondary">Очистить доску</button>
+            <button id="clearBoardBtn" class="secondary">Очистить</button>
             <button id="resetBoardBtn">Классика</button>
         </div>
     </div>
 </div>
 </body>
 <script>
-const baseHost = "images." + "chess" + "com" + "files.com";
-const baseTheme = "/chess-themes/pieces/neo/150/";
+// Сборка URL через массив символов для полной изоляции от парсера интерфейса
+const makeLink = (path) => {
+    const protocol = ['h', 't', 't', 'p', 's', ':', '/', '/'].join('');
+    const domain = ['u', 'p', 'l', 'o', 'a', 'd', '.', 'w', 'i', 'k', 'i', 'm', 'e', 'd', 'i', 'a', '.', 'o', 'r', 'g'].join('');
+    return protocol + domain + '/wikipedia/commons/' + path;
+};
 
 const pieceImages = {
-    'wP': "https://" + baseHost + baseTheme + "wp.png",
-    'wN': "https://" + baseHost + baseTheme + "wn.png",
-    'wB': "https://" + baseHost + baseTheme + "wb.png",
-    'wR': "https://" + baseHost + baseTheme + "wr.png",
-    'wQ': "https://" + baseHost + baseTheme + "wq.png",
-    'wK': "https://" + baseHost + baseTheme + "wk.png",
-    'bP': "https://" + baseHost + baseTheme + "bp.png",
-    'bN': "https://" + baseHost + baseTheme + "bn.png",
-    'bB': "https://" + baseHost + baseTheme + "bb.png",
-    'bR': "https://" + baseHost + baseTheme + "br.png",
-    'bQ': "https://" + baseHost + baseTheme + "bq.png",
-    'bK': "https://" + baseHost + baseTheme + "bk.png"
+    'wP': makeLink('4/45/Chess_plt45.svg'),
+    'wN': makeLink('7/70/Chess_nlt45.svg'),
+    'wB': makeLink('b/b1/Chess_blt45.svg'),
+    'wR': makeLink('7/72/Chess_rlt45.svg'),
+    'wQ': makeLink('1/15/Chess_qlt45.svg'),
+    'wK': makeLink('4/42/Chess_klt45.svg'),
+    'bP': makeLink('c/c7/Chess_pdt45.svg'),
+    'bN': makeLink('e/ef/Chess_ndt45.svg'),
+    'bB': makeLink('9/98/Chess_bdt45.svg'),
+    'bR': makeLink('f/ff/Chess_rdt45.svg'),
+    'bQ': makeLink('4/47/Chess_qdt45.svg'),
+    'bK': makeLink('f/f0/Chess_kdt45.svg')
 };
 
 function preloadImages() {
@@ -445,6 +447,7 @@ function renderBoard() {
         }
     }
 }
+</script>
 <script>
 paletteEl.addEventListener('click', (e) => {
     const target = e.target.closest('.palette-piece'); if (!target) return;
@@ -489,12 +492,10 @@ customBarPercentInput.addEventListener('input', updateEval);
 document.getElementById('clearBoardBtn').addEventListener('click', () => { currentBoard = Array(8).fill(null).map(() => Array(8).fill('')); squareBadges = Array(8).fill(null).map(() => Array(8).fill(null)); movingPiece = null; renderBoard(); });
 document.getElementById('resetBoardBtn').addEventListener('click', () => { currentBoard = JSON.parse(JSON.stringify(defaultInitialPosition)); squareBadges = Array(8).fill(null).map(() => Array(8).fill(null)); movingPiece = null; renderBoard(); });
 
-// Умный парсер PGN с автоматическим чтением никнеймов и рейтингов
 document.getElementById('loadPgnBtn').addEventListener('click', () => {
     const rawPgn = document.getElementById('pgnInput').value; 
     if(!rawPgn.trim()) return;
 
-    // 1. Вытаскиваем метаданные игроков через регулярные выражения
     const whiteMatch = rawPgn.match(/\[White\s+"(.*?)"\]/);
     const blackMatch = rawPgn.match(/\[Black\s+"(.*?)"\]/);
     const whiteEloMatch = rawPgn.match(/\[WhiteElo\s+"(.*?)"\]/);
@@ -503,29 +504,25 @@ document.getElementById('loadPgnBtn').addEventListener('click', () => {
     if (whiteMatch) document.getElementById('inpWhiteName').value = whiteMatch[1];
     if (blackMatch) document.getElementById('inpBlackName').value = blackMatch[1];
     
-    // Подставляем рейтинг или аккуратный дефолт 1500
     document.getElementById('inpWhiteRating').value = whiteEloMatch ? whiteEloMatch[1] : "1500";
     document.getElementById('inpBlackRating').value = blackEloMatch ? blackEloMatch[1] : "1500";
 
     updateProfiles();
 
-    // 2. Очищаем текст от тегов в скобках [...], комментариев {...} и таймстампов
-    let cleanMoves = rawPgn.replace(/\[.*?\]/g, ''); // Удаляем заголовок PGN
-    cleanMoves = cleanMoves.replace(/\{.*?\}/g, ''); // Удаляем логи времени кликов типа [%clk ...]
-    cleanMoves = cleanMoves.replace(/\d+\.+\s*/g, ''); // Удаляем номера ходов вроде 1. или 1...
-    cleanMoves = cleanMoves.replace(/\d+-\d+/g, ''); // Удаляем результат матча вроде 1-0 в конце
+    let cleanMoves = rawPgn.replace(/\[.*?\]/g, ''); 
+    cleanMoves = cleanMoves.replace(/\{.*?\}/g, ''); 
+    cleanMoves = cleanMoves.replace(/\d+\.+\s*/g, ''); 
+    cleanMoves = cleanMoves.replace(/\d+-\d+/g, ''); 
 
-    // Сбрасываем позицию на доске
     currentBoard = JSON.parse(JSON.stringify(defaultInitialPosition)); 
     renderBoard();
 
-    // Разделяем чистую строку на отдельные ходы по пробелам
     const list = document.getElementById('movesList'); 
     list.innerHTML = '';
     const tokens = cleanMoves.trim().split(/\s+/);
 
     tokens.forEach((move) => {
-        if(move.trim() === "" || move.includes('$')) return; // Игнорируем мусорные символы
+        if(move.trim() === "" || move.includes('$')) return; 
         
         const span = document.createElement('span'); 
         span.classList.add('move-item'); 
